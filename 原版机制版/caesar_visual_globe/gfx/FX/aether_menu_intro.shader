@@ -64,6 +64,8 @@ PixelShader = {
             float2 sunPosition = float2(-0.60f, 0.19f);
             float d = length(p - sunPosition);
             float q = d / 0.045f;
+            float pixelSpan=abs(ddx(p.x))/0.045f;
+            if (q>2.15f) return float3(0,0,0);
             float disc = 1.0f - smoothstep(0.96f, 1.04f, q);
             float mu = sqrt(saturate(1.0f - q*q));
             float outside=max(q-1.0f,0.0f);
@@ -73,11 +75,10 @@ PixelShader = {
             float innerCorona=0.20f*exp2(-outside*8.0f);
             float outerCorona=0.045f*exp2(-outside*3.2f)*filament;
             float coronaMask=(1.0f-smoothstep(1.65f,2.15f,q))*(1.0f-disc);
-            float3 body = lerp(float3(1.0f, 0.91f, 0.78f),
-                float3(1.0f, 0.99f, 0.94f), 0.52f + 0.48f*mu);
+            float3 body = CMG_Photosphere(MapTexture,float3(coronaCoord,mu),pixelSpan,mu);
             float3 corona=lerp(float3(1.0f,0.93f,0.79f),float3(1.0f,0.72f,0.40f),saturate(outside))
                 *(innerCorona+outerCorona)*coronaMask;
-            return body * disc * (0.88f + 0.12f*mu) + corona;
+            return body * disc + corona;
         }
 
         float3 AG_MenuScene(float2 uv, float aspect, float phase)
@@ -120,12 +121,12 @@ PixelShader = {
             float3 atmosphere = float3(0.035f, 0.24f, 0.48f) * halo * 0.52f;
             float3 color = lerp(space + AG_MenuSun(p), ground, mask) + atmosphere;
 
-            // Reuse the original procedural lunar body and compressed orbit.
+            // Reuse the textured lunar body and compressed orbit.
             // Orthographic menu rays share an explicit Earth depth, so the
             // Moon can pass behind Earth and across its foreground correctly.
             float earthDistance = r2 <= 1.0f ? 4.0f - z * AG_MENU_RADIUS : 1.0e15f;
             float moonDistance;
-            float4 moon = AG_MoonRay(float3(p, 4.0f), float3(0, 0, -1),
+            float4 moon = AG_MoonRay(MapTexture,float3(p, 4.0f), float3(0, 0, -1),
                 float3(0, 0, 0), AG_MENU_RADIUS, float3(1, 0, 0),
                 normalize(float3(0, 0.23f, 0.97f)), sun,
                 phase * 600.0f + 95.0f, 600.0f, moonDistance);

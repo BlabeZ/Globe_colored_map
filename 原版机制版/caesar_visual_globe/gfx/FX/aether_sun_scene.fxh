@@ -54,7 +54,7 @@ bool AG_SunRaySphereHit(float3 rayOrigin,float3 rayDirection,
 // caller compares hitDistance with Earth and Moon distances before compositing
 // so both objects correctly occult the Sun. Halo-only rays use the projected
 // center distance for the same ordering test.
-float4 AG_SunRay(float3 rayOrigin,float3 rayDirection,float3 earthCenter,
+float4 AG_SunRay(in sampler2D atlas,float3 rayOrigin,float3 rayDirection,float3 earthCenter,
     float earthRadius,float3 towardSun,out float hitDistance)
 {
     hitDistance=-1.0f;
@@ -63,6 +63,10 @@ float4 AG_SunRay(float3 rayOrigin,float3 rayDirection,float3 earthCenter,
     float3 direction=AG_SafeNormalize(towardSun);
     AG_SunGeometry(earthCenter,earthRadius,direction,sunCenter,sunRadius);
 
+    float angularFootprint=0.0f;
+#ifdef PIXEL_SHADER
+    angularFootprint=max(length(ddx(rayDirection)),length(ddy(rayDirection)));
+#endif
     float3 offset=rayOrigin-sunCenter;
     float along=-dot(offset,rayDirection);
     if (along<=0.0001f) return float4(0.0f,0.0f,0.0f,0.0f);
@@ -94,9 +98,7 @@ float4 AG_SunRay(float3 rayOrigin,float3 rayDirection,float3 earthCenter,
 
     float viewFacing=sphereHit ? saturate(dot(hitNormal,-rayDirection)) : 0.0f;
     float3 haloColor=lerp(float3(1.0f,0.93f,0.79f),float3(1.0f,0.72f,0.40f),saturate(outside));
-    float3 discColor=lerp(float3(1.0f,0.89f,0.75f),
-        float3(1.0f,0.985f,0.93f),smoothstep(0.02f,0.95f,viewFacing));
-    discColor*=0.88f+0.12f*sqrt(viewFacing);
+    float3 discColor=CMG_Photosphere(atlas,hitNormal,angularFootprint*along/sunRadius,viewFacing);
     float3 color=lerp(haloColor,discColor,discCoverage);
     return float4(color,max(discCoverage,haloAlpha));
 }

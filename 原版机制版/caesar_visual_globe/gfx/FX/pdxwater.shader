@@ -213,6 +213,24 @@ float2 AG_WaterSinCos(float angle)
         q*(1.0f/362880.0f+q*(-1.0f/39916800.0f+q/6227020800.0f))))));
 }
 
+#ifdef PIXEL_SHADER
+float4 CMG_WaterPigment(in sampler2D pigment, float2 uv)
+{
+    float2 tap = float2(1.8f,1.8f)/float2(2816.0f,1024.0f);
+    float2 crossTap = float2(tap.x,-tap.y);
+    float4 a = tex2Dlod(pigment,float4(uv+tap,0,1.30f));
+    float4 b = tex2Dlod(pigment,float4(uv-tap,0,1.30f));
+    float4 c = tex2Dlod(pigment,float4(uv+crossTap,0,1.30f));
+    float4 d = tex2Dlod(pigment,float4(uv-crossTap,0,1.30f));
+    float4 water = (a+b+c+d)*0.25f;
+    // Cool slate offshore, a lighter and less saturated shelf at the coast.
+    float depthTone = dot(water.rgb,float3(0.20f,0.68f,0.12f));
+    water.rgb = lerp(water.rgb,depthTone.xxx,0.33f)*0.55f + float3(0.055f,0.100f,0.122f);
+    water.rgb += (tex2D(FoWDiffuse,uv*float2(24.0f,9.0f)).r-0.5f)*0.025f;
+    return water;
+}
+#endif
+
 float3 AG_NativeSeaWeather(float3 color,float3 flat,in samplerCUBE packedCube)
 {
     float3 sampling=AG_SamplingPosition(flat,float3(0,1,0));
@@ -375,11 +393,11 @@ PixelShader =
 			float2 waterUV = Input.uv / float2(MAP_POW2_X, MAP_POW2_Y);
             if( ( TI - 0.99f ) * 1000.0f > 0.0f )
 			{
-				return float4(AG_NativeSeaWeather(lerp(vTIColor.rgb,tex2D(WaterColor,waterUV).rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),1.0f-waterHeight);
+				return float4(AG_NativeSeaWeather(lerp(vTIColor.rgb,CMG_WaterPigment(WaterColor,waterUV).rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),(1.0f-waterHeight)*(1.0f-AG_MaterialAmount()));
 			}
 
 			//Ice effect
-			float4 waterColor = tex2D(WaterColor,waterUV);
+			float4 waterColor = CMG_WaterPigment(WaterColor,waterUV);
             
 			
 			// Region colors (provinces)
@@ -419,7 +437,7 @@ PixelShader =
 			float vSpecMultiplier = 0.10f;
 			float specular = saturate( pow( saturate( dot( H, normal ) ), vSpecWidth ) * vSpecMultiplier );
 			
-			float3 base = lerp(waterColor.rgb, refractiveColor, 0.12f * (1.0f - vIceFade));
+			float3 base = lerp(waterColor.rgb, refractiveColor, 0.035f * (1.0f - vIceFade));
             float3 outColor = lerp(base, reflectiveColor, fresnel);
             float vFoW = GetFoW( Input.pos, vFoWColor, FoWDiffuse );
 	
@@ -430,7 +448,7 @@ PixelShader =
 			outColor *= fShadowTerm;	
 
 			outColor = ApplyDistanceFog( outColor, Input.pos ) * vFoW;
-			return float4(AG_NativeSeaWeather(lerp(lerp(ComposeSpecular(outColor,specular*vFoW),vTIColor.rgb,TI),waterColor.rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),1.0f-waterHeight);
+			return float4(AG_NativeSeaWeather(lerp(lerp(ComposeSpecular(outColor,specular*vFoW),vTIColor.rgb,TI),waterColor.rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),(1.0f-waterHeight)*(1.0f-AG_MaterialAmount()));
 		}
 	]]
 	
@@ -501,11 +519,11 @@ PixelShader =
 			float2 waterUV = Input.uv / float2(MAP_POW2_X, MAP_POW2_Y);
             if( ( TI - 0.99f ) * 1000.0f > 0.0f )
 			{
-				return float4(AG_NativeSeaWeather(lerp(vTIColor.rgb,tex2D(WaterColor,waterUV).rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),1.0f-waterHeight);
+				return float4(AG_NativeSeaWeather(lerp(vTIColor.rgb,CMG_WaterPigment(WaterColor,waterUV).rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),(1.0f-waterHeight)*(1.0f-AG_MaterialAmount()));
 			}
 
 			//Ice effect
-			float4 waterColor = tex2D(WaterColor,waterUV);
+			float4 waterColor = CMG_WaterPigment(WaterColor,waterUV);
             
 			float vIceFade = 0.0f;
 			waterColor = ApplyIce( waterColor, Input.pos.xz, normal, vFoWColor, Input.uv_ice, vIceFade );
@@ -537,7 +555,7 @@ PixelShader =
 			float vSpecMultiplier = 0.10f;
 			float specular = saturate( pow( saturate( dot( H, normal ) ), vSpecWidth ) * vSpecMultiplier );
 			
-			float3 base = lerp(waterColor.rgb, refractiveColor, 0.12f * (1.0f - vIceFade));
+			float3 base = lerp(waterColor.rgb, refractiveColor, 0.035f * (1.0f - vIceFade));
             float3 outColor = lerp(base, reflectiveColor, fresnel);
             float vFoW = GetFoW( Input.pos, vFoWColor, FoWDiffuse );
 
@@ -549,7 +567,7 @@ PixelShader =
 
 			outColor = ApplyDistanceFog( outColor, Input.pos ) * vFoW;
 			//return float4( waterHeight, 0.0f, 0.0f, 1.0f );
-			return float4(AG_NativeSeaWeather(lerp(lerp(ComposeSpecular(outColor,specular*vFoW),vTIColor.rgb,TI),waterColor.rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),1.0f-waterHeight);
+			return float4(AG_NativeSeaWeather(lerp(lerp(ComposeSpecular(outColor,specular*vFoW),vTIColor.rgb,TI),waterColor.rgb,AG_MaterialAmount()),Input.pos,ReflectionCubeMap),(1.0f-waterHeight)*(1.0f-AG_MaterialAmount()));
 		}
 	]]
 	

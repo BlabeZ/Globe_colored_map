@@ -307,13 +307,48 @@ float4 AG_GetProvinceColorSampled(float2 Coord, in sampler2D IndirectionMap,
     return lerp(row0, row1, FracCoord.y);
 }
 
+#ifdef COLOR_SHADER
+// Accumulate only a scalar. A neighbour's colour must never tint this side
+// of the line. Hidden neighbours cannot reveal a change of ownership.
+float CMG_Different(float2 uv, float3 owner)
+{
+    uv = float2(frac(uv.x), saturate(uv.y));
+    float3 d = GetProvinceColor(uv,IndirectionMap,ProvinceColorMap,ProvinceColorMapSize,0).rgb - owner;
+    float known = 1.0f-GetTI(tex2D(FoWTexture,uv*float2(FOW_POW2_X,FOW_POW2_Y)));
+    return smoothstep(0.0004f,0.0080f,dot(d,d))*known;
+}
+
+float CMG_Wash(float2 uv, float3 owner)
+{
+    // Two rotated crosses give four distances along a straight border.
+    // Keep the width in map units so the band stays attached during zoom.
+    float2 stepUV = lerp(0.54f,1.0f,smoothstep(160.0f,800.0f,vCamPos.y))
+                    /float2(MAP_SIZE_X,MAP_SIZE_Y);
+    float2 a=stepUV*float2(1,2), b=stepUV*float2(-2,1);
+    float inner=CMG_Different(uv+a,owner)+CMG_Different(uv-a,owner)
+               +CMG_Different(uv+b,owner)+CMG_Different(uv-b,owner);
+    float2 c=stepUV*float2(3,-5), d=stepUV*float2(5,3);
+    float outer=CMG_Different(uv+c,owner)+CMG_Different(uv-c,owner)
+               +CMG_Different(uv+d,owner)+CMG_Different(uv-d,owner);
+    return min(0.78f, inner*0.23f + outer*0.105f);
+}
+
 float3 CaesarPoliticalColor(float3 terrain, float3 owner, float edge)
 {
-    float ratio = lerp(0.1f, 0.5f, saturate(vCamPos.y / 7200.0f));
-    float3 desaturated = lerp(terrain, dot(terrain, GREYIFY).xxx, ratio);
-    float3 fill = lerp(desaturated, owner, ratio);
-    return lerp(fill, owner * (0.85f - ratio), edge);
+    // Modulate the pigment as well as the paper. Keep hue legible on
+    // shadowed slopes and preserve the brightness order of pale countries.
+    float overview = smoothstep(220.0f, 860.0f, vCamPos.y);
+    float tone = dot(terrain, GREYIFY);
+    float relief = clamp(tone-0.50f,-0.14f,0.14f);
+    float3 paper = lerp(terrain,tone.xxx,0.56f+0.15f*overview) + 0.48f*relief;
+    // A gentle S curve separates neighbouring midtones without clipping
+    // the endpoints or assigning fixed colours to particular countries.
+    float3 dye = lerp(owner,owner*owner*(3.0f-2.0f*owner),0.58f);
+    float3 ink = dye*(1.0f + 0.76f*relief);
+    float3 fill = lerp(paper,ink,lerp(0.29f,0.45f,overview));
+    return lerp(fill,ink*0.62f + paper*0.06f,edge);
 }
+#endif
 
 float3 calculate_secondary( float2 uv, float3 vColor, float2 vPos )
 {
@@ -352,15 +387,6 @@ float3 calculate_secondary_compressed( float2 uv, float3 vColor, float2 vPos )
 	return vColor * ( 1.0 - vSecondary.a ) + ( vSecondColor / float(nDivisor) ) * vSecondary.a;
 }
 
-bool GetFoWAndTI( float3 PrePos, out float4 vFoWColor, out float4 vMonsoonColor, out float TI, out float4 vTIColor )
-{
-	vFoWColor = GetFoWColor( PrePos, FoWTexture);	
-	vMonsoonColor = GetFoWColor( PrePos, MudTexture);
-	TI = GetTI( vFoWColor );	
-	vTIColor = GetTIColor( PrePos, TITexture );
-	return ( TI - 0.99f ) * 1000.0f <= 0.0f;
-}
-
 float3 CalcNormalForLighting( float3 InputNormal, float3 TerrainNormal )
 {
 	TerrainNormal = normalize( TerrainNormal );
@@ -380,30 +406,6 @@ Code
 [[
 
 #ifdef PIXEL_SHADER
-float4 AG_UnifiedPoleChart(
-    float3 flat, float3 normal, inout float geographicLatitude,
-    float4 nativeSurface, float nativeLod,
-    in sampler2D atlasFirst, in sampler2D atlasSecond, float seasonLerp)
-{
-    float blend=AG_ExteriorChartBlend(flat);
-    [branch] if (blend<=0.0f) return nativeSurface;
-    float2 geography=AG_PhysicalGlobeCoordinates(normal);
-    // The native crop ends at the chart's geographic latitude, not
-    // the bent normal's physical latitude. Keep that C1 latitude everywhere;
-    // the alternative could crossfade 80N to 40N in a 32-unit boundary strip.
-    geography.y=geographicLatitude;
-    float2 uv=float2(geography.x,0.75f-geography.y/(2.0f*AG_PI));
-    float lod=nativeLod;
-    float guard=exp2(ceil(lod))*0.5f/AG_ATLAS_HEIGHT;
-    uv.y=clamp(uv.y,0.5f+guard,1.0f-guard);
-    float4 polar=lerp(AG_StorageLod(atlasFirst,float4(uv,0,lod)),
-        AG_StorageLod(atlasSecond,float4(uv,0,lod)),seasonLerp);
-    // Mix complete precomposed RGBA once. This includes polar land and ice;
-    // neither is removed to create a hole or resampled by another chart.
-    return lerp(nativeSurface,polar,blend);
-}
-
-
 // Continue the same geographic weather/exposure onto native close terrain.
 // This avoids a cloud cutoff or night-to-day jump when the atlas hands back.
 float3 AG_NativeWeatherBridge(float3 color,float3 flat)
@@ -489,7 +491,48 @@ float4 CMG_Province(float2 chart)
     return float4(x, b.g*32.0f+b.b, step(x,5631.0f), frac(x*0.5f)*2.0f*step(x,5631.0f));
 }
 
-float4 AG_SurfacePixel(float3 flat, float3 normal, float3 hit,float3 nativeRGB,float nativeWeight)
+
+#ifdef COLOR_SHADER
+// A lookup in the packed atlas must hit a single province, even on a
+// border. Filter the resulting live colours, never the packed addresses.
+float4 CMG_Adjacent(float2 p, float3 owner, float weight)
+{
+    float2 uv=p/float2(5632,2048);
+    float4 adjacent=CMG_Province(float2(frac(uv.x),saturate(uv.y)));
+    float2 nativeUV=(adjacent.xy+0.5f)/float2(MAP_SIZE_X,MAP_SIZE_Y);
+    float4 fog=GetFoWColor(float3(adjacent.x,0,adjacent.y),FoWTexture);
+    float4 other=GetProvinceColor(nativeUV,IndirectionMap,ProvinceColorMap,ProvinceColorMapSize,0);
+    // Unknown areas and water must contribute neither colour nor outlines.
+    weight*=adjacent.w*(1.0f-GetTI(fog));
+    float3 delta=other.rgb-owner;
+    float edge=smoothstep(0.0002f,0.005f,dot(delta,delta));
+    return float4(delta,edge)*weight;
+}
+
+float4 CMG_Border(float2 chart, float3 owner)
+{
+    // Derivatives estimate only the continuous pixel footprint. Reading an
+    // ID gradient instead misses every transition between 2x2 raster quads.
+    float2 size=float2(5632,2048);
+    float2 dx=ddx(chart),dy=ddy(chart);
+    dx.x-=floor(dx.x+0.5f);
+    dy.x-=floor(dy.x+0.5f);
+    float2 width=clamp(sqrt(dx*dx+dy*dy)*size,0.75f,4.0f);
+    float2 pos=chart*size;
+    float2 origin=floor(pos)+0.5f;
+    float2 radius=max(1.0f,floor(width+0.5f));
+    float2 nearWeight=saturate(1.0f-(radius*0.5f+pos-origin)/width);
+    float2 farWeight =saturate(1.0f-(radius*0.5f+origin-pos)/width);
+    float4 total=CMG_Adjacent(origin-float2(radius.x,0),owner,nearWeight.x);
+    total+=CMG_Adjacent(origin+float2(radius.x,0),owner,farWeight.x);
+    total+=CMG_Adjacent(origin-float2(0,radius.y),owner,nearWeight.y);
+    total+=CMG_Adjacent(origin+float2(0,radius.y),owner,farWeight.y);
+    float3 fill=owner+total.rgb*(0.42f/max(1.0f,total.a));
+    return float4(fill,saturate(total.a));
+}
+#endif
+
+float4 AG_SurfacePixel(float3 flat, float3 normal, float3 hit)
 {
     // The lower half is a complete globe atlas, with native terrain joined to
     // polar geography before rendering. No special cap shader or edge extrusion.
@@ -501,86 +544,52 @@ float4 AG_SurfacePixel(float3 flat, float3 normal, float3 hit,float3 nativeRGB,f
     float4 surface = lerp(AG_FilteredAtlas(TerrainColorTint,atlasUV,1.0f),
         AG_FilteredAtlas(TerrainColorTintSecond,atlasUV,1.0f),
         vBorderLookup_HeightScale_UseMultisample_SeasonLerp.w);
-    // RGB is precomposed ONCE with exactly the same alpha used for political
-    // fill. Multiplying that RGB by land again creates a displaced soft fringe.
-    float actualLand=saturate(surface.a);
-    // Coverage is geographic. The same coastline survives every zoom;
-    // curvature changes its projection, never which pixels are land or ice.
-    float land=actualLand;
-    float3 oceanAlbedo=AG_RefinedOceanAlbedo(flat,float3(0,0,0));
-    float frozen=smoothstep(0.25f,0.50f,surface.r)*(1.0f-actualLand)
+    float land=saturate(surface.a);
+    float frozen=smoothstep(0.25f,0.50f,surface.r)*(1.0f-land)
         *smoothstep(65.0f,78.0f,abs(latitude)/AG_DEGREES);
     float3 color=surface.rgb;
     float luma=dot(color,float3(0.2126f,0.7152f,0.0722f));
     color=lerp(float3(luma,luma,luma),color,0.96f)*0.96f;
-    // Ice brightness is already in the seasonal RGB above. A second
-    // physical-latitude fade produced a circular dark rim and moving ice edge.
-    float relief = 1.0;
-    float visibility = 1.0;
+    #ifdef COLOR_SHADER
+        float3 slate = luma*float3(0.90f,0.98f,1.06f);
+        color = lerp(color,slate,0.36f*(1.0f-land)*(1.0f-frozen));
+    #endif
     float cloudStrength = 1.0;
-    float ti = 1.0;
     float4 source = CMG_Province(chart);
-    // Runtime indirection, primary/secondary colour and unknown-territory
-    // data must all refer to the same vanilla pixel. No ownership is baked in.
     float2 mapUV = (source.xy+0.5f)/float2(MAP_SIZE_X,MAP_SIZE_Y);
     float3 original = float3(source.x,flat.y,source.y);
     float4 fow = GetFoWColor(original,FoWTexture);
-    ti = lerp(1.0f,GetTI(fow),source.z);
-    float boundaryBlend = source.z;
-    {
-        float materialContour=1.0f;
-        #ifdef COLOR_SHADER
-            float4 province = GetProvinceColor(mapUV,IndirectionMap,ProvinceColorMap,ProvinceColorMapSize,0);
-            #ifdef TERRAIN_SHADER
-                float political = step(0.82,province.a);
-            #else
-                float political = 1.0;
-            #endif
-            float knownLand = (1.0f-ti)*land*source.w;
-            // Owner colour transitions are sampled at the same ray geography
-            // as the fill. Derivatives create a restrained pixel-width outline
-            // without a separately projected native border ribbon.
-            // Remove unknown owner values before derivative quads can carry
-            // them into a neighbouring known pixel's outline.
-            float3 knownOwner=province.rgb*(1.0-ti)*source.w;
-            float3 ownerGradient=abs(ddx(knownOwner))+abs(ddy(knownOwner));
-            float ownerEdge=smoothstep(0.015,0.10,max(ownerGradient.x,max(ownerGradient.y,ownerGradient.z)));
-            color = lerp(color, CaesarPoliticalColor(color, province.rgb, ownerEdge) * 1.32f, political * knownLand);
-            float4 region = GetProvinceColor(mapUV, IndirectionMap, ProvinceColorMap, ProvinceColorMapSize, 1);
-            float stripe = tex2D(OccupationMask, flat.xz / 11.0f).a;
-            color = lerp(color, region.rgb, saturate(stripe * region.a) * knownLand);
-            float regionMix = saturate(region.a)*(1.0-ti)*(1.0-land)*(1.0-frozen)*boundaryBlend*AG_Amount();
-            color = lerp(color,region.rgb,regionMix*0.05f);
-            // Province/sea-zone detail is also a material contour. Fade only
-            // this fine detail at long range; country colour edges persist.
-            float2 provinceID=tex2D(IndirectionMap,mapUV).xy;
-            float2 idGradient=abs(ddx(provinceID))+abs(ddy(provinceID));
-            float provinceEdge=smoothstep(0.35f/255.0f,1.10f/255.0f,max(idGradient.x,idGradient.y));
-            float fineFade=1.0-smoothstep(0.20,0.80,AG_Amount());
-            float knownSurface=(1.0-ti)*boundaryBlend;
-            materialContour*=1.0-provinceEdge*fineFade*knownSurface*lerp(0.07,0.12,land);
-            cloudStrength = 1.0-political*0.48*knownLand;
+    float ti = lerp(1.0f,GetTI(fow),source.z);
+    #ifdef COLOR_SHADER
+        float4 province = GetProvinceColor(mapUV,IndirectionMap,ProvinceColorMap,ProvinceColorMapSize,0);
+        #ifdef TERRAIN_SHADER
+            float political = step(0.82,province.a);
+        #else
+            float political = 1.0;
         #endif
-        color*=materialContour;
-        visibility = lerp(GetFoW(original,fow,FoWDiffuse),1.0f,ti*AG_SHOW_UNEXPLORED_GEOGRAPHY);
-        visibility = lerp(1.0f,visibility,source.z);
-    }
-    // The coastline comes from the exact land sample used above, including
-    // its antialias fraction. It cannot drift away from the terrain on zoom.
-    float coastWidth=max(fwidth(actualLand),0.04);
-    float coastBand=1.0-smoothstep(0.10,0.75,abs(actualLand-0.5)/coastWidth);
-    // The land alpha already antialiases the shore. A second pale
-    // contour exaggerates small RGB/land-mask differences during zoom.
-    // Keep one shoreline only.
+        float knownLand = (1.0f-ti)*land*source.w;
+        float4 filtered = CMG_Border(chart,province.rgb);
+        float3 ink = CaesarPoliticalColor(color,filtered.rgb,filtered.a*0.44f)*1.11f;
+        ink *= 1.0f-0.49f*filtered.a;
+        color = lerp(color,ink,political*knownLand);
+        float4 region = GetProvinceColor(mapUV,IndirectionMap,ProvinceColorMap,ProvinceColorMapSize,1);
+        float stripe = tex2D(OccupationMask,flat.xz/11.0f).a;
+        color = lerp(color,region.rgb,saturate(stripe*region.a)*knownLand);
+        float regionMix = saturate(region.a)*(1.0-ti)*(1.0-land)*(1.0-frozen)*source.z*AG_Amount();
+        color = lerp(color,region.rgb,regionMix*0.05f);
+        cloudStrength = 1.0-political*0.48*knownLand;
+    #endif
+    float visibility = lerp(GetFoW(original,fow,FoWDiffuse),1.0f,ti*AG_SHOW_UNEXPLORED_GEOGRAPHY);
+    visibility = lerp(1.0f,visibility,source.z);
     float3 sun=AG_SunDirection();
     float4 weather=AG_Weather(AG_CloudPosition(flat,normal),normal,hit,sun,TerrainColorTint);
     weather.x*=cloudStrength;weather.z*=cloudStrength;
     // Same geographic solar response as native close terrain at the handoff.
     float bridge=1.0f-smoothstep(0.55f,0.92f,AG_Amount());
-    float geographicDay=AG_GeographicDaylight(AG_SamplingPosition(flat,normal));
+    float geographicDay=AG_GeographicDaylight(samplingPosition);
     weather.w=lerp(weather.w,geographicDay,bridge);
     weather.y=lerp(weather.y,geographicDay,bridge);
-    color=AG_SurfaceWithWeather(color,normal,hit,relief,weather,sun);
+    color=AG_SurfaceWithWeather(color,normal,hit,1.0f,weather,sun);
     float3 view=AG_SafeNormalize(vCamPos-hit);
     float waterMask=(1.0-land)*(1.0-frozen)*(1.0-weather.x);
     if (waterMask>0.0f) color+=AG_RefinedOceanReflectionDay(flat,normal,view,sun,weather.w)*waterMask*AG_OrbitalAppearanceAmount();
@@ -588,13 +597,6 @@ float4 AG_SurfacePixel(float3 flat, float3 normal, float3 hit,float3 nativeRGB,f
     if (AG_SHOW_UNEXPLORED_GEOGRAPHY < 0.5)
         color = lerp(color,AG_UnknownWithSun(flat,normal,hit,TerrainColorTint,sun),ti);
     return float4(saturate(color),1.0);
-}
-
-// Retain the material helper entry for authoring tools without changing the
-// engine's vertex or sampler interfaces.
-float4 AG_SurfacePixel(float3 flat,float3 normal,float3 hit)
-{
-    return AG_SurfacePixel(flat,normal,hit,float3(0,0,0),0.0f);
 }
 
 #endif
@@ -854,11 +856,14 @@ PixelShader =
                 float4 vColorMapSample=AG_GetProvinceColorSampled(Input.uv,IndirectionMap,
                     ProvinceIndirectionMapSize,ProvinceColorMap,ProvinceColorMapSize,0);
             #endif
-                float3 gradient = abs(ddx(vColorMapSample.rgb)) + abs(ddy(vColorMapSample.rgb));
-                float edge = smoothstep(0.015f, 0.10f, max(gradient.r, max(gradient.g, gradient.b)));
-                vOut = CaesarPoliticalColor(vTerrainDiffuseSample.rgb, vColorMapSample.rgb, edge);
-                vOut = CalculateMapLighting(vOut, vHeightNormalSample) * 1.32f;
-				vOut = calculate_secondary( Input.uv, vOut, Input.prepos.xz ) * 1.32f;
+                float edge = CMG_Wash(Input.uv,vColorMapSample.rgb);
+                float grain = tex2D(FoWDiffuse,(Input.prepos.xz+0.5f)/184.0f).r-0.5f;
+                float3 ground = vTerrainDiffuseSample.rgb + 0.058f*grain;
+                vOut = CaesarPoliticalColor(ground,vColorMapSample.rgb,edge);
+                // Keep the short ramp linear to fit the DX9 register budget.
+                float exposure = 1.09f+0.20f*saturate((560.0f-vCamPos.y)/280.0f);
+                vOut = CalculateMapLighting(vOut,vHeightNormalSample)*exposure;
+                vOut = calculate_secondary( Input.uv, vOut, Input.prepos.xz ) * 1.32f;
 			}
 	#endif	// end COLOR_SHADER
 
@@ -874,6 +879,10 @@ PixelShader =
         float4 main( VS_OUTPUT_TERRAIN Input ) : PDX_COLOR
         {
             float agBlend=AG_MaterialAmount();
+        #ifndef MAP_IGNORE_CLIP_HEIGHT
+            if (agBlend>0.0f && Input.prepos.y+TERRAIN_WATER_CLIP_HEIGHT<WATER_HEIGHT)
+                agBlend=1.0f;
+        #endif
             bool projected=AG_UseGlobeProjection();
             float3 nativeRGB=float3(0,0,0);
             if (!projected && agBlend<1.0f)
@@ -885,13 +894,13 @@ PixelShader =
                 float distanceToEarth=1.0e15f;
                 if (AG_Ray(Input.agCarrier,flat,normal,hit))
                 {
-                    surface=AG_SurfacePixel(flat,normal,hit,nativeRGB,1.0f-agBlend);
+                    surface=AG_SurfacePixel(flat,normal,hit);
                     float edge=AG_EarthPixelCoverage(Input.agCarrier);
                     if(edge<0.999f) surface.rgb=lerp(AG_Background(Input.agCarrier),surface.rgb,edge);
                     distanceToEarth=length(hit-vCamPos);
                 }
                 else surface=float4(AG_Background(Input.agCarrier),1);
-                surface.rgb=AG_CompositeMoon(surface.rgb,Input.agCarrier,distanceToEarth);
+                surface.rgb=AG_CompositeMoon(TerrainColorTint,surface.rgb,Input.agCarrier,distanceToEarth);
                 if (projected || agBlend>=1.0f) return surface;
             }
             nativeRGB=AG_NativeWeatherBridge(nativeRGB,Input.prepos);

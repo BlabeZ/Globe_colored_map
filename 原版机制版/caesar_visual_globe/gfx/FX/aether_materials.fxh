@@ -12,15 +12,12 @@ static const float AG_NIGHT_FLOOR = 0.56;
 // 0 = opaque unexplored cloud cover; 1 = terrain only, unknown ownership hidden.
 static const float AG_SHOW_UNEXPLORED_GEOGRAPHY = 1.0;
 
-// The water and underwater passes have different texture bindings. Their
-// transition endpoint must use no seasonal/province textures at all.
-float AG_SurfaceLatitude(float3 flat);
 // Use camera scale for weather visibility, independent of the bend amount.
 // Clouds persist through the shallow globe stages and leave close play clear.
 float AG_CloudZoomVisibility()
 {
     if (vCamLookAtDir.y>=-0.001f) return 0.0f;
-    float t=saturate((vCamPos.y-125.0f)/370.0f);
+    float t=saturate((vCamPos.y-800.0f)/650.0f);
     return t*t*t*(t*(6.0f*t-15.0f)+10.0f);
 }
 
@@ -29,7 +26,7 @@ float AG_CloudZoomVisibility()
 float AG_MapLightAmount()
 {
     if (vCamLookAtDir.y>=-0.001f) return 0.0f;
-    float t=saturate((vCamPos.y-300.0f)/800.0f);
+    float t=saturate((vCamPos.y-920.0f)/630.0f);
     return t*t*t*(t*(6.0f*t-15.0f)+10.0f);
 }
 
@@ -45,55 +42,6 @@ float AG_GeographicDaylight(float3 flat)
 #else
     return 1.0f;
 #endif
-}
-
-float3 AG_OceanAlbedo(float3 flat)
-{
-    float latitude=AG_SurfaceLatitude(flat);
-    float belt=cos(latitude);
-    return float3(0.040f,0.115f,0.177f)+float3(0.006f,0.011f,0.013f)*(belt*belt);
-}
-
-float3 AG_NativeOceanTint(float3 original,float3 flat)
-{
-    float shelf=saturate((original.g-0.09f)*1.8f);
-    return AG_OceanAlbedo(flat)+float3(0.018f,0.045f,0.053f)*shelf;
-}
-
-// distance: outward native-chart distance, >=0.
-// invD: inverse distance from the native crop edge to the physical pole.
-// gap: missing geographic latitude, 10 degrees north or 30 degrees south.
-float AG_CapLatitudeProgress(float distance, float invD, float gap)
-{
-    float a = AG_Amount();
-    float fullScale = (AG_LATITUDE_NORTH-AG_LATITUDE_SOUTH)
-        * AG_DEGREES / MAP_SIZE_Y;
-    float q = fullScale * max(distance,0.0f) / gap;
-    float t = saturate(max(distance,0.0f) * invD);
-    if (t >= 1.0f) return 1.0f;
-
-    // Original C1 rational continuation. At small curvature k=q/t is large,
-    // so this approaches the top atlas row far too early over the whole cap.
-    float original = q / max(1.0f+q-t,0.000001f);
-
-    // At t=0 the derivative is still k, but only alpha of the geographic gap
-    // is spent in the fast boundary shoulder. The rest enters nearer the pole.
-    // H1 is alpha*k/(alpha+k), evaluated without constructing huge k or D.
-    const float alpha = 0.08f;
-    float shoulder = alpha*q / max(alpha+q,0.000001f);
-    float shoulderEnd = alpha*fullScale
-        / max(alpha*gap*invD+fullScale,0.000001f);
-    float delayed = shoulder + (1.0f-shoulderEnd)*t*t*t;
-
-    // Restore exactly the current full-globe chart. Both candidate curves
-    // have the same derivative at the crop edge, so this blend remains C1.
-    // k is native-edge latitude slope divided by the mean slope needed to
-    // reach the actual pole. When k is close to one, delaying the atlas into
-    // the last t^3 interval stretches shoreline tips towards the pole.
-    float metricRatio=fullScale/max(gap*invD,0.000001f);
-    float completion=max(1.0f-smoothstep(2.0f,4.0f,metricRatio),
-        smoothstep(0.90f,1.0f,a));
-    return saturate(lerp(delayed,original,completion));
 }
 
 float AG_SurfaceLatitude(float3 flat)
@@ -134,51 +82,6 @@ float3 AG_CloudPosition(float3 flat,float3 normal)
     // Sphere normals change with curvature and focus, so they cannot anchor UVs.
     // AG_Cloud applies the shared C1 latitude continuation exactly once.
     return AG_SamplingPosition(flat,normal);
-}
-
-float3 AG_IcePosition(float3 normal)
-{
-    // Frozen ocean retains the physical polar chart independently of clouds.
-    float3 localNormal = AG_ToTangent(normal);
-    float latitude0 = AG_ViewLatitude();
-    float forward = localNormal.y*cos(latitude0)-localNormal.z*sin(latitude0);
-    float north = localNormal.y*sin(latitude0)+localNormal.z*cos(latitude0);
-    float longitude = atan2(localNormal.x,forward);
-    float latitude = atan2(north,sqrt(max(localNormal.x*localNormal.x+forward*forward,0.0)));
-    return float3(frac(AG_Focus().x/MAP_SIZE_X+longitude/(2.0*AG_PI))*MAP_SIZE_X,
-        AG_WATER_LEVEL,(latitude/AG_DEGREES-AG_LATITUDE_SOUTH)*MAP_SIZE_Y/(AG_LATITUDE_NORTH-AG_LATITUDE_SOUTH));
-}
-
-float AG_SeaIceCoverage(float3 normal)
-{
-    float3 localNormal = AG_ToTangent(normal);
-    float origin = AG_ViewLatitude();
-    float north = localNormal.y*sin(origin)+localNormal.z*cos(origin);
-    float physicalLatitude = asin(clamp(north,-1.0,1.0));
-    float cold = smoothstep(76.0,84.0,abs(physicalLatitude)/AG_DEGREES);
-    // Frozen-ocean detail becomes visible as the orbital globe is completed;
-    // it must not turn a still-bending, magnified polar region into a gray disc.
-    // Partial curvature compresses the native chart towards the equator.
-    // Keep its missing cap oceanic outside the actual physical cold latitudes,
-    // then restore the seasonal atlas exactly as the complete globe closes.
-    return lerp(cold,1.0,smoothstep(0.93,1.0,AG_Amount()))
-        *smoothstep(0.60,0.90,AG_Amount());
-}
-
-float AG_PolarCoverage(float3 flat)
-{
-    // The alpha atlas now distinguishes true land from sea ice. Do not erase
-    // Greenland's northern land along the cropped map edge during the bend.
-    // Southern polar land still enters gradually to avoid a large early cap.
-    if (flat.z >= 0.0) return 1.0;
-    float outside = max(0.0,max(-flat.z,flat.z-MAP_SIZE_Y));
-    float a = AG_Amount();
-    float focusZ = AG_Focus().z;
-    float physicalLatitude = AG_ViewLatitude()+a*AG_ChartScale(a)*(flat.z-focusZ);
-    float extent = smoothstep(72.0,86.0,abs(physicalLatitude)/AG_DEGREES);
-    float exterior = lerp(1.0,extent,smoothstep(0.0,192.0,outside));
-    float completion = smoothstep(0.72,1.0,a);
-    return lerp(exterior,1.0,completion);
 }
 
 float AG_CloudCoverage(float3 flat)
@@ -249,13 +152,6 @@ float3 AG_SurfaceWithSun(float3 albedo,float3 normal,float3 hit,float relief,flo
     return AG_SurfaceWithWeather(albedo,normal,hit,relief,float4(cloud,day,cloud*0.10f,day),sun);
 }
 
-// Keep the original call shape for materials that do not otherwise need the
-// sun vector. Large pixel shaders should compute it once and pass it through.
-float3 AG_Surface(float3 albedo, float3 normal, float3 hit, float relief, float cloud)
-{
-    return AG_SurfaceWithSun(albedo, normal, hit, relief, cloud, AG_SunDirection());
-}
-
 float3 AG_Background(float3 carrier)
 {
     float a = AG_Amount();
@@ -291,9 +187,5 @@ float3 AG_UnknownWithSun(float3 flat, float3 normal, float3 hit, in sampler2D cl
     return AG_SurfaceWithSun(color, normal, hit, 1.0, 0.0, sun);
 }
 
-float3 AG_Unknown(float3 flat, float3 normal, float3 hit, in sampler2D cloudNoise)
-{
-    return AG_UnknownWithSun(flat, normal, hit, cloudNoise, AG_SunDirection());
-}
 #endif
 ]]

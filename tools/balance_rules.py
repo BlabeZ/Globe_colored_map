@@ -96,7 +96,7 @@ def terrain_rules(game, original):
     return src
 
 
-def check_inputs(game, mercator):
+def check_game(game):
     expected = {
         "map/provinces.bmp": "40348545baf1886009eb46d8ffba0a76684061e44faa64ec788c756ce607e5c8",
         "map/terrain.txt": "26100dfca9ffe6d27fc12d8792c49bbb22d372032cf98e4e6984f8815da78e96",
@@ -106,6 +106,10 @@ def check_inputs(game, mercator):
     for path, digest in expected.items():
         if hashlib.sha256((game/path).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Recheck EU4 terrain and boundaries after update to {path}")
+
+
+def check_inputs(game, mercator):
+    check_game(game)
     if hashlib.sha256((mercator/"map/provinces.bmp").read_bytes()).hexdigest() != (
             "ea362141b66ce2a761aa2db3af4fbfb5a761194b9613d12b4c8f1b87ff23ba9a"):
         raise ValueError("Recheck projection and coastline corrections for updated reference")

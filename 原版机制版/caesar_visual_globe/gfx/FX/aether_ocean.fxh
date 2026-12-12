@@ -10,13 +10,6 @@ Code
 #define AG_OCEAN_MICRODETAIL 1
 #endif
 
-float3 AG_RefinedOceanAlbedo(float3 flat,float3 shelfTint)
-{
-    float latitude=AG_SurfaceLatitude(flat);
-    float shelf=1.0f-smoothstep(60.0f,73.0f,abs(latitude)/AG_DEGREES);
-    return AG_OceanAlbedo(flat)+clamp(shelfTint,0.0f,0.12f)*float3(0.25f,0.38f,0.42f)*shelf;
-}
-
 float AG_OceanRoughness(float3 flat)
 {
 #if AG_OCEAN_MICRODETAIL
@@ -74,9 +67,5 @@ float3 AG_StaticOceanReflection(float3 flat,float3 normal,float3 view,float3 sun
     return AG_RefinedOceanReflectionGain(flat,normal,view,sun,AG_Daylight(normal,sun),1.0f);
 }
 
-float3 AG_RefinedOceanReflection(float3 flat,float3 normal,float3 view,float3 sun)
-{
-    return AG_RefinedOceanReflectionDay(flat,normal,view,sun,AG_Daylight(normal,sun));
-}
 #endif
 ]]

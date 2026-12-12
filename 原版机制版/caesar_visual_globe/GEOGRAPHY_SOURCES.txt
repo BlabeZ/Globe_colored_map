@@ -25,3 +25,9 @@ Greenland interior drainage boundaries: Zwally, Giovinetto, Beckley and Saba (20
 https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems
 Interior gameplay boundaries adapt these drainage systems and ETOPO elevation bands; they are not a scientific basin dataset.
 
+
+Lunar albedo adapted from the 2025 CGI Moon Kit (lroc_color_2k.jpg).
+Credit: NASA's Scientific Visualization Studio, Ernie Wright. LRO / LROC / LOLA.
+https://svs.gsfc.nasa.gov/4720/
+The mod maps luminance onto the Moon, with adjusted contrast and simulated lighting.
+Solar granulation and spots are generated for the mod and do not depict a specific date.

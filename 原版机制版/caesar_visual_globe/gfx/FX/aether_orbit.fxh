@@ -33,7 +33,7 @@ float3 AG_CompositeSun(float3 color,float3 carrier)
 // Earth is the initial color. Composite the nearer finite bodies last, so the
 // Sun may pass in front of the visible globe and both the globe and Moon can
 // still hide it when their ray hit is closer to the camera.
-float3 AG_CompositeOrbitalBodies(float3 color,float3 ray,float earthDistance,
+float3 AG_CompositeOrbitalBodies(in sampler2D atlas,float3 color,float3 ray,float earthDistance,
     float4 moon,float moonDistance)
 {
     float fade=AG_OrbitalSceneFade();
@@ -43,7 +43,7 @@ float3 AG_CompositeOrbitalBodies(float3 color,float3 ray,float earthDistance,
     // scene fade; a half-transparent grey disc did not read as an emissive star.
     float solarFade=smoothstep(0.0f,0.40f,fade);
     float sunDistance;
-    float4 sun=AG_SunRay(vCamPos,ray,AG_Center(),AG_Radius(),
+    float4 sun=AG_SunRay(atlas,vCamPos,ray,AG_Center(),AG_Radius(),
         AG_SunDirection(),sunDistance);
     bool moonInFront=moonDistance>0.0f && moonDistance<earthDistance && moon.a>0.0f;
     bool sunInFront=sunDistance>0.0f && sunDistance<earthDistance && sun.a>0.0f;
@@ -66,17 +66,17 @@ float3 AG_CompositeOrbitalBodies(float3 color,float3 ray,float earthDistance,
     return color;
 }
 
-float3 AG_BaseCompositeMoon(float3 color,float3 carrier,float earthDistance)
+float3 AG_BaseCompositeMoon(in sampler2D atlas,float3 color,float3 carrier,float earthDistance)
 {
     float fade=AG_OrbitalSceneFade();
     if (fade<=0.0f) return color;
     float3 ray=AG_SafeNormalize(carrier-vCamPos);
     float moonDistance;
-    float4 moon=AG_MoonRay(vCamPos,ray,AG_Center(),AG_Radius(),
+    float4 moon=AG_MoonRay(atlas,vCamPos,ray,AG_Center(),AG_Radius(),
         AG_GeographicAxisDirection(0.0f,0.0f),
         AG_GeographicAxisDirection(AG_PI*0.5f,5.0f*AG_DEGREES),AG_SunDirection(),
         AG_AnimationTime()+95.0f,600.0f,moonDistance);
-    return AG_CompositeOrbitalBodies(color,ray,earthDistance,moon,moonDistance);
+    return AG_CompositeOrbitalBodies(atlas,color,ray,earthDistance,moon,moonDistance);
 }
 
 // Borders and names are separate draws. Hide them where the near side of the

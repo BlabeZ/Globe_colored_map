@@ -37,14 +37,8 @@ def solid(rgb, alpha):
     return data.view("u1")
 
 
-def pack(lookup, shift):
-    # Encode the type in the parity of the vanilla anchor column. Moving a
-    # single step left stays in the verified inscribed square.
-    r, g, b, a = np.moveaxis(lookup.astype(np.int32), 2, 0)
-    x, z = 32*r + b//8, 8*g + b%8
-    x -= (x & 1) != (a == 255)
-    code = np.where(a == 0, 0xffffff, ((x >> 8) << 19) | (z << 8) | (x & 255))
-    if np.any(a[:56]) or np.any(a[1760:]):
+def pack(code, shift):
+    if np.any(code[:56] != visual_lookup.INVALID) or np.any(code[1760:] != visual_lookup.INVALID):
         raise ValueError("Review polar extent")
     tiles = code[56:1760].reshape(426,4,1408,4).transpose(0,2,1,3).reshape(-1,16)
     ordered = np.sort(tiles, axis=1)
@@ -61,7 +55,8 @@ def pack(lookup, shift):
     table = palettes[present]
     if len(table) > ENTRIES:
         raise ValueError("Province address book too large")
-    bases = np.cumsum(present.sum(axis=1)) - present.sum(axis=1)
+    lengths = present.sum(axis=1)
+    bases = np.cumsum(lengths) - lengths
     selectors = np.zeros_like(tiles, dtype=np.uint8)
     for i in range(1,6):
         selectors[tiles == words[:,i,None]] = (2,3,4,5,1)[i-1]
@@ -72,7 +67,7 @@ def pack(lookup, shift):
     rgb = np.zeros_like(raw)
     rgb[:len(tiles)] = bases[keys]*65537
     pages = np.stack((raw, rgb), axis=1).view("u1").reshape(962,COLUMNS,16)
-    table = np.pad(table, (0, ENTRIES-len(table)), constant_values=0xffffff).reshape(256,158)
+    table = np.pad(table, (0, ENTRIES-len(table)), constant_values=visual_lookup.INVALID).reshape(256,158)
     dx, dy = visual_focus.encode(shift).transpose(2,1,0)
     camera = solid(dx*32+(dy >> 8), dy & 255)
     print(f"BC3: {len(tiles)} tiles, {len(palettes)} palettes, {present.sum()} entries")
@@ -106,7 +101,7 @@ def unpack(mod):
         offset = values @ (2048,32,1,1)
         addresses[start:start+16] = offset.reshape(-1,4,COLUMNS,4).transpose(0,2,1,3).reshape(-1,COLUMNS,16)
     word = words(table).reshape(-1)[addresses.reshape(-1,16)[:TILES]]
-    code = np.full((2048,5632), 0xffffff, dtype=np.int32)
+    code = np.full((2048,5632), visual_lookup.INVALID, dtype=np.int32)
     code[56:1760] = word.reshape(426,1408,4,4).transpose(0,2,1,3).reshape(1704,5632)
     field = words(camera).T
     shift = np.stack(((field >> 13)/65536.-0.046875, (field & 8191)/32768.-0.125), axis=2)

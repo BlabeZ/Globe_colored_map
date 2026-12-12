@@ -14,13 +14,24 @@ tags={
 name="Caesar Mercator Globe - Vanilla Balance | 凯撒墨卡托地球仪·原版平衡版"
 supported_version="1.37.*"
 '''
-PARENTS = (("3468161156", "1.0.0"), ("3823562528", "1.2.5"), ("3829497134", "1.1.0"))
+VISUAL_PARENTS = (("3468161156", "1.0.0"), ("3823562528", "1.2.5"))
+PARENTS = VISUAL_PARENTS + (("3829497134", "1.1.0"),)
 GAME_DIRS = {"gfx", "map", "music", "interface", "geography_licenses"}
 PROJECTED_MAP = {
     "ambient_object.txt", "lakes", "terrain", "trees.bmp", "world_normal.bmp",
     "kiel_canal_river.bmp", "suez_canal_river.bmp", "panama_canal_river.bmp",
     "minimap_base.bmp", "heightmap.bmp", "terrain.bmp", "rivers.bmp",
 }
+
+
+def workshop_sources(steamapps, parents):
+    workshop = steamapps / "workshop/content/236850"
+    for item, version in parents:
+        folder = workshop / item
+        desc = (folder / "descriptor.mod").read_text(encoding="utf-8-sig")
+        if not re.search(rf'(?m)^version="{re.escape(version)}"\s*$', desc):
+            raise ValueError(f"Review changed Workshop input {item} (expected version {version})")
+        yield folder
 
 
 def copy_inputs(caesar, globe, mercator, output):
@@ -58,18 +69,10 @@ def main():
                         help="New directory for the launcher descriptor and mod folder")
     args = parser.parse_args()
     game = args.steamapps / "common/Europa Universalis IV"
-    workshop = args.steamapps / "workshop/content/236850"
     out = args.output.resolve()
     if out.exists():
         parser.error(f"Output already exists. Choose a new directory with --output: {out}")
-    sources = []
-    for item, version in PARENTS:
-        folder = workshop / item
-        desc = (folder / "descriptor.mod").read_text(encoding="utf-8-sig")
-        if not re.search(rf'(?m)^version="{re.escape(version)}"\s*$', desc):
-            raise ValueError(f"Review changed Workshop input {item} (expected version {version})")
-        sources.append(folder)
-    caesar, globe, mercator = sources
+    caesar, globe, mercator = workshop_sources(args.steamapps, PARENTS)
     if not (game/"map/terrain").is_dir():
         parser.error(f"EU4 game map missing: {game}")
     balance_rules.check_inputs(game, mercator)

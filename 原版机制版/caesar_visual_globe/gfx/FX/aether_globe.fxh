@@ -9,8 +9,8 @@ Code
 // Include constants.fxh and standardfuncsgfx.fxh before this file.
 // Rendering only: this does not change the engine's province picking.
 static const float AG_PI = 3.141592653589793f;
-static const float AG_ZOOM_START = 620.0f;
-static const float AG_ZOOM_END = 1800.0f;
+static const float AG_ZOOM_START = 1200.0f;
+static const float AG_ZOOM_END = 2200.0f;
 static const float AG_WATER_LEVEL = 19.0f;
 static const float AG_SHEET_EXPANSION = 3.0f;
 // Sentinel for legacy radius helpers; active forward/ray maps use the exact a=0 limit.
@@ -47,7 +47,7 @@ float AG_MaterialAmount()
 {
     if ( vCamLookAtDir.y >= -0.001f )
         return 0.0f;
-    float t=saturate((vCamPos.y-510.0f)/(AG_ZOOM_START-510.0f));
+    float t=saturate((vCamPos.y-1030.0f)/(AG_ZOOM_START-1030.0f));
     return t*t*t*(t*(6.0f*t-15.0f)+10.0f);
 }
 

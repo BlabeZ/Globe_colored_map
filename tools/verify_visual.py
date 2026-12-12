@@ -9,6 +9,37 @@ import globe_projection as geo
 from balance_map import read_ids, sets
 import visual_focus
 import visual_blocks
+import visual_bodies
+import visual_names
+
+
+def check_names(mod, towns, displacement):
+    """Measure name placement against the shipped chart, in native map units."""
+    shader = (mod/"gfx/FX/mapname.shader").read_text("latin1")
+    if (visual_names._fit_code() not in shader or "AG_DetailVisibility()" in shader
+            or "vPos.xyz = CMG_NamePosition(vPos.xyz);" not in shader):
+        raise ValueError("Missing globe label projection or names still follow the detail fade")
+
+    # CPU equivalent of CMG_NameShift. A common longitudinal offset cancels
+    # when rendering relative to the focus. Latitude has no such freedom.
+    def smooth(u):
+        t = np.clip(u, 0, 1)
+        return t*t*(3 - 2*t)
+
+    x, y = towns.T
+    west = smooth((x-.003-.075*y)*11) * smooth((.458-x)*12)
+    h = y-.35
+    poly = np.column_stack((np.ones_like(h), h, h*h, h*h*h))
+    trend = np.column_stack((poly, poly*west[:, None])) @ np.array(visual_names._TREND)
+    regions = np.array(visual_names._REGIONS)
+    delta = (towns[:, None, :] - regions[:, :2]) / regions[:, 2:4]
+    fit = trend + np.exp2(-np.sum(delta**2, axis=2)) @ regions[:, 4:]
+    target = displacement * (5632, -2048*180/140) + (188, 0)
+    error = np.linalg.norm(fit - target, axis=1)
+    median, p95, worst = np.percentile(error, [50, 95, 100])
+    if not (median < 2.5 and p95 < 7 and worst < 32):
+        raise ValueError("Review the label projection against the current geography")
+    print(f"Label offset fit in map units: median {median:.2f}, p95 {p95:.2f}, max {worst:.2f}")
 
 
 def check(game, balanced, mod):
@@ -32,6 +63,7 @@ def check(game, balanced, mod):
             outer != desc + f'path="mod/{mod.name}"\n'):
         raise ValueError("Unexpected path replacement, dependency or mod location")
     print("Renderer files only. The outer descriptor loads this mod without dependencies.")
+    visual_bodies.check(mod)
     original = read_ids(game)
     reference = read_ids(balanced)
     terrain = np.array(Image.open(balanced/"map/terrain.bmp"))
@@ -68,7 +100,9 @@ def check(game, balanced, mod):
     visual_focus._check_grid(shift)
     keys, towns, _ = visual_focus._anchors(game, balanced)
     uv = np.column_stack((towns[:,0], 0.5 - (80 - towns[:,1]*140)/180))
-    uv += visual_focus._sample(shift, visual_focus._taps(towns))
+    displacement = visual_focus._sample(shift, visual_focus._taps(towns))
+    check_names(mod, towns, displacement)
+    uv += displacement
     packed = pixels[(uv[:,1]*2048).astype(int), (uv[:,0]*5632).astype(int) % 5632]
     cols = ((packed >> 19) << 8) | (packed & 255)
     if np.any(cols >= 5632) or not np.array_equal(original[2047-((packed >> 8) & 2047),cols],keys):
