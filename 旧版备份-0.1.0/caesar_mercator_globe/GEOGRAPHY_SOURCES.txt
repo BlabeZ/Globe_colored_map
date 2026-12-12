@@ -1,0 +1,27 @@
+Europa Universalis IV - WGS84 Mercator
+
+Game map identity and original artwork: installed vanilla EU4 1.37.5, Paradox Interactive.
+Geographic outlines and lakes: GSHHG 2.3.7 full-resolution, University of Hawaii and NOAA.
+GSHHG source: https://www.soest.hawaii.edu/wessel/gshhg/
+GSHHG is distributed under LGPL version 3 or later; see geography_licenses/.
+Coastline calibration, glaciated areas and river centrelines: Natural Earth (public domain).
+Natural Earth source: https://www.naturalearthdata.com/
+Elevation and bathymetry: NOAA ETOPO 2022 v1, 60 arcsecond surface elevation.
+ETOPO source: https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/
+
+Projection: standard WGS84 ellipsoidal Mercator, scale factor 1, 360 degree longitude.
+The geographic inputs and conversion programs are development resources.
+Players need only vanilla EU4; no other map Mod is required.
+
+Pyasina and Anabar missing downstream centrelines: (c) OpenStreetMap contributors.
+Source: https://www.openstreetmap.org/copyright
+Database licence: Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+Extract obtained 2026-10-29 through https://overpass-api.de/api/interpreter; original WGS84 vector nodes, no fixed nominal scale.
+The small source extract and attribution are included under geography_licenses/.
+
+Northern material biomes: RESOLVE Ecoregions 2017, Dinerstein et al. (2017), CC BY 4.0. https://ecoregions.appspot.com/ . Clipped to 55–85N and simplified for material classification; province coastlines unchanged.
+
+Greenland interior drainage boundaries: Zwally, Giovinetto, Beckley and Saba (2012), NASA GSFC Cryospheric Sciences Laboratory.
+https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems
+Interior gameplay boundaries adapt these drainage systems and ETOPO elevation bands; they are not a scientific basin dataset.
+

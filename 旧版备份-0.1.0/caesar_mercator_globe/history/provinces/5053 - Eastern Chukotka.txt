@@ -1,0 +1,18 @@
+# 墨卡托投影; 1444 normal province. Geographic working name.
+culture = kamchatkan
+religion = tengri_pagan_reformed
+capital = "Eastern Chukotka"
+trade_goods = fish
+hre = no
+base_tax = 1
+base_production = 1
+base_manpower = 1
+owner = CHV
+controller = CHV
+add_core = CHV
+is_city = yes
+discovered_by = ANU
+discovered_by = CHU
+discovered_by = CHV
+discovered_by = HOD
+discovered_by = KMC

@@ -1,0 +1,27 @@
+spriteTypes = {
+    frameAnimatedSpriteType = {
+        name = "GFX_AETHER_MENU_EARTH"
+        texturefile = "gfx/interface/aether/menu_earth_compat.dds"
+        noOfFrames = 4096
+        animation_rate_fps = 44
+        looping = yes
+        play_on_show = yes
+        pause_on_loop = 0.0
+        loadType = "FRONTEND"
+        legacy_lazy_load = no
+        alwaystransparent = yes
+        effectFile = "gfx/FX/aether_menu.lua"
+    }
+    frameAnimatedSpriteType = {
+        name = "GFX_AETHER_MENU_INTRO"
+        texturefile = "gfx/interface/aether/menu_earth_compat.dds"
+        noOfFrames = 256
+        animation_rate_fps = 30
+        looping = no
+        play_on_show = yes
+        loadType = "FRONTEND"
+        legacy_lazy_load = no
+        alwaystransparent = yes
+        effectFile = "gfx/FX/aether_menu_intro.lua"
+    }
+}

@@ -1,0 +1,6 @@
+Contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL).
+(c) OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The accompanying northern_river_completions.geojson is the small WGS84 source database extract used for the Pyasina and Anabar downstream geometry. Its metadata records the exact query, way URLs, data timestamp and retrieval date.

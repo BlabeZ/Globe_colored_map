@@ -1,0 +1,9 @@
+# Keep the original byte sequences of EU4 files, including BOM and CRLF.
+* -text
+
+*.bmp binary
+*.dds binary
+*.jpg binary
+*.mesh binary
+*.ogg binary
+*.tga binary

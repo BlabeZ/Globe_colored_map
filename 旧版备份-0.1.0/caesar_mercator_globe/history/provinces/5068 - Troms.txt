@@ -1,0 +1,16 @@
+# 墨卡托投影; 1444 normal province. Geographic working name.
+culture = norwegian
+religion = catholic
+capital = "Troms"
+trade_goods = fish
+hre = no
+base_tax = 1
+base_production = 1
+base_manpower = 1
+owner = NOR
+controller = NOR
+add_core = NOR
+is_city = yes
+discovered_by = NOR
+discovered_by = eastern
+discovered_by = western

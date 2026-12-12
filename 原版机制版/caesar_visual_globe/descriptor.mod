@@ -1,0 +1,6 @@
+version="0.3.0"
+tags={
+    "Graphics"
+}
+name="Caesar Globe - Vanilla Mechanics | 凯撒地球仪·原版机制版"
+supported_version="1.37.*"

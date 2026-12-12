@@ -1,0 +1,1687 @@
+type={
+	type="eagle"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="Eagle_Alps"
+		hidden_on_start=no
+		position={ 1865.500 15.350 1441.500 }
+		rotation={ 0.0000 48.4690 0.0000 }
+	}
+	object={
+		name="Eagle_Alps"
+		hidden_on_start=no
+		position={ 1866.500 12.400 1719.500 }
+		rotation={ 0.0000 51.8804 0.0000 }
+	}
+}
+type={
+	type="windmill"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1818.500 0.100 1533.500 }
+		rotation={ 0.0000 -17.5855 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1803.500 0.100 1491.500 }
+		rotation={ 0.0000 -17.9016 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1810.500 0.100 1454.500 }
+		rotation={ 0.0000 -17.5020 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1837.500 0.100 1558.500 }
+		rotation={ 0.0000 -17.1446 0.0000 }
+	}
+	object={
+		name="French_windmill"
+		hidden_on_start=no
+		position={ 1845.500 0.100 1542.500 }
+		rotation={ 0.0000 -16.8071 0.0000 }
+	}
+}
+type={
+	type="seagulls"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 2008.500 11.000 499.500 }
+		rotation={ 0.0000 45.9311 0.0000 }
+	}
+	object={
+		name="Seagulls_zambia"
+		hidden_on_start=no
+		position={ 1920.500 11.000 788.500 }
+		rotation={ 0.0000 43.3073 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 2236.500 11.000 772.500 }
+		rotation={ 0.0000 44.7297 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 3041.500 11.000 807.500 }
+		rotation={ 0.0000 49.4286 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 3350.500 11.000 439.500 }
+		rotation={ 0.0000 57.2061 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 3641.500 11.000 432.500 }
+		rotation={ 0.0000 56.7267 0.0000 }
+	}
+	object={
+		name="Seagulls_sierra_leon"
+		hidden_on_start=no
+		position={ 1627.500 11.000 985.500 }
+		rotation={ 0.0000 41.7370 0.0000 }
+	}
+	object={
+		name="Seagulls_West_africa"
+		hidden_on_start=no
+		position={ 1821.500 11.000 964.500 }
+		rotation={ 0.0000 45.8733 0.0000 }
+	}
+	object={
+		name="Seagulls_kongo"
+		hidden_on_start=no
+		position={ 1881.500 11.000 873.500 }
+		rotation={ 0.0000 44.0395 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 2135.500 11.000 894.500 }
+		rotation={ 0.0000 44.0071 0.0000 }
+	}
+	object={
+		name="Seagulls_Ethiopia"
+		hidden_on_start=no
+		position={ 2267.500 11.000 1033.500 }
+		rotation={ 0.0000 43.7764 0.0000 }
+	}
+	object={
+		name="Seagulls_srilanka"
+		hidden_on_start=no
+		position={ 2631.500 11.000 995.500 }
+		rotation={ 0.0000 46.0940 0.0000 }
+	}
+	object={
+		name="Seagulls_west_india"
+		hidden_on_start=no
+		position={ 2546.500 11.000 1110.500 }
+		rotation={ 0.0000 44.8080 0.0000 }
+	}
+	object={
+		name="Seagulls_ganges_delta"
+		hidden_on_start=no
+		position={ 2742.500 11.000 1128.500 }
+		rotation={ 0.0000 44.1652 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 2821.500 11.000 1063.500 }
+		rotation={ 0.0000 42.6134 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 2900.500 11.000 908.500 }
+		rotation={ 0.0000 46.3678 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 3112.500 11.000 1007.500 }
+		rotation={ 0.0000 46.1224 0.0000 }
+	}
+	object={
+		name="Seagulls_vietnam_delta"
+		hidden_on_start=no
+		position={ 2926.500 11.000 1008.500 }
+		rotation={ 0.0000 43.5655 0.0000 }
+	}
+	object={
+		name="Seagulls_north_vietnam"
+		hidden_on_start=no
+		position={ 2935.500 11.000 1122.500 }
+		rotation={ 0.0000 42.1634 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 481.500 11.000 1340.500 }
+		rotation={ 0.0000 47.9278 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1754.500 11.000 1513.500 }
+		rotation={ 0.0000 48.4814 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 1755.500 11.000 1451.500 }
+		rotation={ 0.0000 47.7718 0.0000 }
+	}
+	object={
+		name="Seagulls_Canarian_islands"
+		hidden_on_start=no
+		position={ 1625.500 11.000 1212.500 }
+		rotation={ 0.0000 38.0292 0.0000 }
+	}
+	object={
+		name="Seagulls_Gibraltar"
+		hidden_on_start=no
+		position={ 1710.500 11.000 1306.500 }
+		rotation={ 0.0000 42.9732 0.0000 }
+	}
+	object={
+		name="Seagulls_Venice"
+		hidden_on_start=no
+		position={ 1930.500 11.000 1437.500 }
+		rotation={ 0.0000 48.5531 0.0000 }
+	}
+	object={
+		name="Seagulls_Cyperus"
+		hidden_on_start=no
+		position={ 2148.500 11.000 1283.500 }
+		rotation={ 0.0000 48.1970 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 2317.500 11.000 1224.500 }
+		rotation={ 0.0000 44.6040 0.0000 }
+	}
+	object={
+		name="Seagulls_zansibar"
+		hidden_on_start=no
+		position={ 3296.500 11.000 1328.500 }
+		rotation={ 0.0000 40.6277 0.0000 }
+	}
+	object={
+		name="Seagulls_taiwan"
+		hidden_on_start=no
+		position={ 3066.500 11.000 1182.500 }
+		rotation={ 0.0000 40.2864 0.0000 }
+	}
+	object={
+		name="Seagulls_South_korea"
+		hidden_on_start=no
+		position={ 3159.500 11.000 1286.500 }
+		rotation={ 0.0000 35.3799 0.0000 }
+	}
+	object={
+		name="Seagulls_Japan"
+		hidden_on_start=no
+		position={ 3254.500 11.000 1289.500 }
+		rotation={ 0.0000 40.0237 0.0000 }
+	}
+	object={
+		name="INFANTRY"
+		hidden_on_start=no
+		position={ 1910.500 10.900 1612.500 }
+		rotation={ 0.0000 50.6906 0.0000 }
+	}
+	object={
+		name="Seagulls_Aland"
+		hidden_on_start=no
+		position={ 2001.500 10.800 1709.500 }
+		rotation={ 0.0000 52.4832 0.0000 }
+	}
+	object={
+		name="Seagulls_baltic"
+		hidden_on_start=no
+		position={ 1995.500 11.000 1619.500 }
+		rotation={ 0.0000 50.8082 0.0000 }
+	}
+	object={
+		name="Seagulls_Neatherlands"
+		hidden_on_start=no
+		position={ 1808.500 11.000 1551.500 }
+		rotation={ 0.0000 49.9093 0.0000 }
+	}
+}
+type={
+	type="black_bear"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 468.500 0.100 1581.500 }
+		rotation={ 0.0000 50.7393 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 96.500 0.150 1930.500 }
+		rotation={ 0.0000 -70.3330 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 48.500 0.100 1888.500 }
+		rotation={ 0.0000 -70.3908 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 585.500 0.400 1519.500 }
+		rotation={ 0.0000 -64.3958 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 629.500 0.100 1632.500 }
+		rotation={ 0.0000 -65.7678 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 440.500 0.100 1530.500 }
+		rotation={ 0.0000 49.7642 0.0000 }
+	}
+}
+type={
+	type="polar_bear"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1437.500 0.100 1930.500 }
+		rotation={ 0.0000 36.9145 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1386.500 0.100 2049.500 }
+		rotation={ 0.0000 -73.6429 0.0000 }
+	}
+}
+type={
+	type="brown_bear"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2174.500 0.250 1685.500 }
+		rotation={ 0.0000 -66.8396 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2174.500 0.250 1685.500 }
+		rotation={ 0.0000 -66.8396 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2300.500 0.250 1637.500 }
+		rotation={ 0.0000 -65.1886 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2216.500 0.250 1590.500 }
+		rotation={ 0.0000 -64.9730 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2052.500 0.100 1770.500 }
+		rotation={ 0.0000 66.3467 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2076.500 0.100 1885.500 }
+		rotation={ 0.0000 69.6551 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1988.500 0.100 1848.500 }
+		rotation={ 0.0000 -69.6602 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1933.500 0.250 1716.500 }
+		rotation={ 0.0000 -67.3187 0.0000 }
+	}
+}
+type={
+	type="panda_bear"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3040.500 0.100 1237.500 }
+		rotation={ 0.0000 -63.6823 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2951.500 0.100 1227.500 }
+		rotation={ 0.0000 -62.4986 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3178.500 0.200 1530.500 }
+		rotation={ 0.0000 -62.5918 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3083.500 0.100 1525.500 }
+		rotation={ 0.0000 -45.4900 0.0000 }
+	}
+}
+type={
+	type="kangaroo"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3333.500 0.200 582.500 }
+		rotation={ 0.0000 61.5953 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3055.500 0.100 529.500 }
+		rotation={ 0.0000 -63.1854 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3043.500 0.100 626.500 }
+		rotation={ 0.0000 83.7985 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3292.500 0.100 527.500 }
+		rotation={ 0.0000 -38.3059 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3368.500 0.100 646.500 }
+		rotation={ 0.0000 -42.6049 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3254.500 0.100 633.500 }
+		rotation={ 0.0000 59.6081 0.0000 }
+	}
+}
+type={
+	type="crocodile"
+	use_animation=yes
+	scale=0.250000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2131.500 0.100 604.500 }
+		rotation={ 0.0000 -114.8667 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1132.500 0.200 994.500 }
+		rotation={ 0.0000 -74.8662 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1217.500 0.100 882.500 }
+		rotation={ 0.0000 39.9092 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1784.500 0.100 997.500 }
+		rotation={ 0.0000 51.3386 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1655.500 0.100 1008.500 }
+		rotation={ 0.0000 49.1031 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2139.500 0.100 1097.500 }
+		rotation={ 0.0000 -61.2021 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2137.500 0.300 884.500 }
+		rotation={ 0.0000 48.9248 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1872.500 0.100 964.500 }
+		rotation={ 0.0000 50.1305 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1942.500 0.100 858.500 }
+		rotation={ 0.0000 48.9040 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2100.500 0.100 1131.500 }
+		rotation={ 0.0000 -61.4857 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 816.500 0.100 1242.500 }
+		rotation={ 0.0000 -46.2035 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 786.500 0.100 1241.500 }
+		rotation={ 0.0000 29.5492 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 739.500 0.100 1143.500 }
+		rotation={ 0.0000 26.9207 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 915.500 0.250 1203.500 }
+		rotation={ 0.0000 -59.6849 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 879.500 0.100 1241.500 }
+		rotation={ 0.0000 40.6890 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 850.500 0.100 1273.500 }
+		rotation={ 0.0000 45.8033 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2098.500 0.100 1233.500 }
+		rotation={ 0.0000 -58.5854 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2108.500 0.100 1245.500 }
+		rotation={ 0.0000 -57.8770 0.0000 }
+	}
+}
+type={
+	type="zebra"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2113.500 0.150 658.500 }
+		rotation={ 0.0000 -59.9919 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2110.500 0.150 659.500 }
+		rotation={ 0.0000 25.7491 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2186.500 0.200 777.500 }
+		rotation={ 0.0000 59.7582 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2147.500 0.400 732.500 }
+		rotation={ 0.0000 59.6183 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2150.500 0.100 734.500 }
+		rotation={ 0.0000 -38.3496 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2152.500 0.150 733.500 }
+		rotation={ 0.0000 -59.1435 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2107.500 0.100 1003.500 }
+		rotation={ 0.0000 -61.4279 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2136.500 0.100 932.500 }
+		rotation={ 0.0000 -60.7633 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2079.500 0.150 839.500 }
+		rotation={ 0.0000 -59.8132 0.0000 }
+	}
+}
+type={
+	type="seal"
+	use_animation=yes
+	scale=0.250000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1985.500 0.100 525.500 }
+		rotation={ 0.0000 -65.3538 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1070.500 0.100 207.500 }
+		rotation={ 0.0000 51.5528 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1005.500 0.100 278.500 }
+		rotation={ 0.0000 -51.3616 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1000.500 0.100 391.500 }
+		rotation={ 0.0000 -66.6970 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2021.500 0.100 515.500 }
+		rotation={ 0.0000 40.5172 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 428.500 0.100 1525.500 }
+		rotation={ 0.0000 -66.2227 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 401.500 0.100 1588.500 }
+		rotation={ 0.0000 -38.6360 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 336.500 0.100 1673.500 }
+		rotation={ 0.0000 44.8651 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 202.500 0.100 1709.500 }
+		rotation={ 0.0000 49.5316 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 39.500 0.100 1887.500 }
+		rotation={ 0.0000 -69.4244 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1319.500 0.100 1689.500 }
+		rotation={ 0.0000 -72.6339 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1346.500 0.100 1783.500 }
+		rotation={ 0.0000 43.8262 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1524.500 0.100 1822.500 }
+		rotation={ 0.0000 -53.7197 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1640.500 0.100 1829.500 }
+		rotation={ 0.0000 56.0858 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1719.500 0.100 1664.500 }
+		rotation={ 0.0000 52.4259 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1843.500 0.100 1704.500 }
+		rotation={ 0.0000 -66.3466 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1846.500 0.100 1757.500 }
+		rotation={ 0.0000 -67.0119 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1913.500 0.100 1837.500 }
+		rotation={ 0.0000 -120.8749 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2140.500 0.100 1954.500 }
+		rotation={ 0.0000 63.1626 0.0000 }
+	}
+}
+type={
+	type="whale"
+	use_animation=yes
+	scale=0.800000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 228.500 0.100 1621.500 }
+		rotation={ 0.0000 -3.3166 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 349.500 0.100 1470.500 }
+		rotation={ 0.0000 1.5724 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1618.500 0.100 1686.500 }
+		rotation={ 0.0000 -11.0926 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1715.500 0.100 1868.500 }
+		rotation={ 0.0000 -10.0127 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1420.500 0.100 1765.500 }
+		rotation={ 0.0000 -15.8306 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1298.500 0.100 1562.500 }
+		rotation={ 0.0000 -29.8257 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1124.500 0.100 1367.500 }
+		rotation={ 0.0000 -2.7295 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1852.500 0.100 1919.500 }
+		rotation={ 0.0000 54.7856 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3391.500 0.100 1609.500 }
+		rotation={ 0.0000 -2.3676 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 3607.500 0.100 1518.500 }
+		rotation={ 0.0000 21.0994 0.0000 }
+	}
+}
+type={
+	type="vulture"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2064.500 5.000 646.500 }
+		rotation={ 0.0000 134.2747 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1045.500 9.300 359.500 }
+		rotation={ 0.0000 58.3521 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2020.500 5.000 565.500 }
+		rotation={ 0.0000 44.6217 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1999.500 4.050 677.500 }
+		rotation={ 0.0000 43.5943 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1740.500 9.600 1130.500 }
+		rotation={ 0.0000 43.6952 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2349.500 10.400 1129.500 }
+		rotation={ 0.0000 44.5223 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2138.500 8.750 1158.500 }
+		rotation={ 0.0000 42.8355 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1913.500 8.800 1124.500 }
+		rotation={ 0.0000 46.6724 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2047.500 5.400 1076.500 }
+		rotation={ 0.0000 44.0841 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2251.500 8.100 972.500 }
+		rotation={ 0.0000 43.5369 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 573.500 9.550 1269.500 }
+		rotation={ 0.0000 46.4991 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 668.500 4.300 1282.500 }
+		rotation={ 0.0000 46.1699 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1669.500 9.700 1211.500 }
+		rotation={ 0.0000 39.9733 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2266.500 8.850 1219.500 }
+		rotation={ 0.0000 43.7881 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2421.500 9.000 1206.500 }
+		rotation={ 0.0000 45.4626 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2467.500 6.550 1260.500 }
+		rotation={ 0.0000 46.2345 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2014.500 10.400 1255.500 }
+		rotation={ 0.0000 49.2338 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1879.500 9.850 1276.500 }
+		rotation={ 0.0000 46.1258 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2392.500 10.100 1386.500 }
+		rotation={ 0.0000 47.4289 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2664.500 5.050 1345.500 }
+		rotation={ 0.0000 48.4513 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2850.500 5.150 1397.500 }
+		rotation={ 0.0000 50.7368 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2768.500 3.650 1478.500 }
+		rotation={ 0.0000 51.2085 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2934.500 5.600 1419.500 }
+		rotation={ 0.0000 52.2513 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 517.500 2.350 1364.500 }
+		rotation={ 0.0000 48.2289 0.0000 }
+	}
+}
+type={
+	type="guanaco"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1028.500 0.100 471.500 }
+		rotation={ 0.0000 4.5836 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1073.500 0.200 498.500 }
+		rotation={ 0.0000 2.5263 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1069.500 0.300 562.500 }
+		rotation={ 0.0000 2.0862 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1076.500 0.400 610.500 }
+		rotation={ 0.0000 2.0284 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1060.500 0.100 677.500 }
+		rotation={ 0.0000 2.7719 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 972.500 0.550 797.500 }
+		rotation={ 0.0000 3.6806 0.0000 }
+	}
+}
+type={
+	type="elephant_AO"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2098.500 0.200 644.500 }
+		rotation={ 0.0000 59.7353 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2117.500 0.200 598.500 }
+		rotation={ 0.0000 60.3984 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2599.500 0.200 1103.500 }
+		rotation={ 0.0000 -61.4791 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2655.500 0.200 1135.500 }
+		rotation={ 0.0000 40.7592 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2584.500 0.200 1154.500 }
+		rotation={ 0.0000 59.6615 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2144.500 0.200 886.500 }
+		rotation={ 0.0000 -60.2591 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2091.500 0.100 854.500 }
+		rotation={ 0.0000 -59.9254 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2171.500 0.200 949.500 }
+		rotation={ 0.0000 -60.7905 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2850.500 0.200 1108.500 }
+		rotation={ 0.0000 57.5252 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2923.500 0.200 1063.500 }
+		rotation={ 0.0000 58.6198 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2928.500 0.200 1024.500 }
+		rotation={ 0.0000 59.0695 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2643.500 0.200 1221.500 }
+		rotation={ 0.0000 60.9897 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2763.500 0.200 1179.500 }
+		rotation={ 0.0000 59.4318 0.0000 }
+	}
+}
+type={
+	type="elephant_indian"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2614.500 0.100 1109.500 }
+		rotation={ 0.0000 -61.2382 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2672.500 0.600 1132.500 }
+		rotation={ 0.0000 -60.3655 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2636.500 0.100 1080.500 }
+		rotation={ 0.0000 -60.9027 0.0000 }
+	}
+}
+type={
+	type="pyramids"
+	use_animation=no
+	scale=0.600000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2105.500 0.100 1240.500 }
+		rotation={ 0.0000 -0.4913 0.0000 }
+	}
+}
+type={
+	type="camel"
+	use_animation=yes
+	scale=0.250000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2319.500 0.100 1170.500 }
+		rotation={ 0.0000 44.4201 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2181.500 0.100 1230.500 }
+		rotation={ 0.0000 43.9335 0.0000 }
+	}
+}
+type={
+	type="bison"
+	use_animation=yes
+	scale=0.200000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 714.500 0.100 1356.500 }
+		rotation={ 0.0000 47.3182 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 719.500 0.100 1358.500 }
+		rotation={ 0.0000 -32.2855 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 722.500 0.150 1357.500 }
+		rotation={ 0.0000 -61.7197 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 710.500 0.550 1284.500 }
+		rotation={ 0.0000 45.7914 0.0000 }
+	}
+}
+type={
+	type="moose"
+	use_animation=yes
+	scale=0.280000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2182.500 0.100 1524.500 }
+		rotation={ 0.0000 50.1073 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2136.500 0.100 1648.500 }
+		rotation={ 0.0000 51.3876 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1899.500 0.100 1539.500 }
+		rotation={ 0.0000 50.0643 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1931.500 0.100 1659.500 }
+		rotation={ 0.0000 51.3983 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1969.500 0.100 1701.500 }
+		rotation={ 0.0000 68.4874 0.0000 }
+	}
+}
+type={
+	type="giraffe"
+	use_animation=yes
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2126.500 0.100 649.500 }
+		rotation={ 0.0000 -60.0201 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2139.500 0.100 966.500 }
+		rotation={ 0.0000 -61.0435 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2052.500 0.100 847.500 }
+		rotation={ 0.0000 78.7621 0.0000 }
+	}
+}
+type={
+	type="desert_skeleton_mesh"
+	use_animation=no
+	scale=0.400000
+	time_duration=300.000000
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2023.500 0.100 652.500 }
+		rotation={ 0.0000 49.0599 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 1058.500 0.100 472.500 }
+		rotation={ 0.0000 61.0308 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2367.500 0.100 1127.500 }
+		rotation={ 0.0000 49.5819 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2317.500 0.100 1096.500 }
+		rotation={ 0.0000 49.1328 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 687.500 0.100 1256.500 }
+		rotation={ 0.0000 50.4320 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 605.500 0.100 1241.500 }
+		rotation={ 0.0000 51.1496 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 560.500 0.100 1289.500 }
+		rotation={ 0.0000 51.4879 0.0000 }
+	}
+	object={
+		name="Seagulls_english_channel"
+		hidden_on_start=no
+		position={ 2209.500 0.100 1252.500 }
+		rotation={ 0.0000 49.6417 0.0000 }
+	}
+}
+
+
+
+
+
+type={
+	type="nammi_angkor_wat_entity"
+	use_animation=no
+	scale=0.570000
+	time_duration=300.000000
+	object={
+		name="angkor_wat"
+		hidden_on_start=no
+		position={ 2896.500 0.150 1051.500 }
+		rotation={ 0.0000 -103.7458 0.0000 }
+	}
+}
+type={
+	type="nammi_cologne_cathedral_entity"
+	use_animation=no
+	scale=0.730000
+	time_duration=300.000000
+	object={
+		name="cologne"
+		hidden_on_start=no
+		position={ 1857.500 0.350 1538.500 }
+		rotation={ 0.0000 -90.6656 0.0000 }
+	}
+}
+type={
+	type="nammi_kremlin_entity"
+	use_animation=no
+	scale=0.520000
+	time_duration=300.000000
+	object={
+		name="kremlin"
+		hidden_on_start=no
+		position={ 2186.500 -0.150 1622.500 }
+		rotation={ 0.0000 5.6158 0.0000 }
+	}
+}
+type={
+	type="nammi_mount_fuji_entity"
+	use_animation=no
+	scale=0.900000
+	time_duration=300.000000
+	object={
+		name="mount_fuji"
+		hidden_on_start=no
+		position={ 3263.500 -0.500 1309.500 }
+		rotation={ 0.0000 -114.3335 0.0000 }
+	}
+}
+type={
+	type="nammi_notre_dame_cathedral_entity"
+	use_animation=no
+	scale=0.580000
+	time_duration=300.000000
+	object={
+		name="notre_dame"
+		hidden_on_start=no
+		position={ 1812.500 0.200 1503.500 }
+		rotation={ 0.0000 22.9688 0.0000 }
+	}
+}
+type={
+	type="nammi_old_faithful_geyser_entity"
+	use_animation=no
+	scale=0.150000
+	time_duration=300.000000
+	object={
+		name="old_faithful"
+		hidden_on_start=no
+		position={ 608.500 0.010 1435.500 }
+		rotation={ 0.0000 -63.3381 0.0000 }
+	}
+}
+type={
+	type="nammi_stpeters_cathedral_entity"
+	use_animation=no
+	scale=0.500000
+	time_duration=300.000000
+	object={
+		name="stpeters"
+		hidden_on_start=no
+		position={ 1920.500 0.260 1401.500 }
+		rotation={ 0.0000 71.9762 0.0000 }
+	}
+}
+type={
+	type="nammi_tower_of_london_entity"
+	use_animation=no
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="tower_of_london"
+		hidden_on_start=no
+		position={ 1783.500 0.200 1549.500 }
+		rotation={ 0.0000 13.9680 0.0000 }
+	}
+}
+type={
+	type="nammi2_chichen_itza_entity"
+	use_animation=no
+	scale=0.340000
+	time_duration=300.000000
+	object={
+		name="chichen_itza"
+		hidden_on_start=no
+		position={ 845.500 -0.050 1133.500 }
+		rotation={ 0.0000 -103.6108 0.0000 }
+	}
+}
+type={
+	type="nammi2_hagia_sophia_entity"
+	use_animation=no
+	scale=0.260000
+	time_duration=300.000000
+	object={
+		name="hagia_sophia"
+		hidden_on_start=no
+		position={ 2085.500 0.150 1384.500 }
+		rotation={ 0.0000 -32.2827 0.0000 }
+	}
+}
+type={
+	type="nammi2_hagia_sophia_minarets_entity"
+	use_animation=no
+	scale=0.260000
+	time_duration=300.000000
+	object={
+		name="hagia_sophia_minarets"
+		hidden_on_start=yes
+		position={ 2085.500 0.150 1384.500 }
+		rotation={ 0.0000 -32.2827 0.0000 }
+	}
+}
+type={
+	type="nammi2_machu_picchu_entity"
+	use_animation=no
+	scale=0.180000
+	time_duration=300.000000
+	object={
+		name="machu_picchu"
+		hidden_on_start=no
+		position={ 1005.500 -0.200 750.500 }
+		rotation={ 0.0000 84.8516 0.0000 }
+	}
+}
+type={
+	type="nammi2_parthenon_entity"
+	use_animation=no
+	scale=0.290000
+	time_duration=300.000000
+	object={
+		name="parthenon"
+		hidden_on_start=no
+		position={ 2037.500 0.000 1344.500 }
+		rotation={ 0.0000 59.5109 0.0000 }
+	}
+}
+type={
+	type="nammi2_parthenon_minaret_entity"
+	use_animation=no
+	scale=0.290000
+	time_duration=300.000000
+	object={
+		name="parthenon_minaret"
+		hidden_on_start=yes
+		position={ 2037.500 0.000 1344.500 }
+		rotation={ 0.0000 59.5109 0.0000 }
+	}
+}
+type={
+	type="nammi2_petra_entity"
+	use_animation=no
+	scale=0.150000
+	time_duration=300.000000
+	object={
+		name="petra"
+		hidden_on_start=no
+		position={ 2154.500 0.000 1238.500 }
+		rotation={ 0.0000 -28.8163 0.0000 }
+	}
+}
+type={
+	type="nammi2_tenochtitlan_entity"
+	use_animation=no
+	scale=0.100000
+	time_duration=300.000000
+	object={
+		name="tenochtitlan"
+		hidden_on_start=no
+		position={ 733.500 0.300 1113.500 }
+		rotation={ 0.0000 -0.5132 0.0000 }
+	}
+}
+type={
+	type="nammi2_buddha_statues_big_entity"
+	use_animation=no
+	scale=0.190000
+	time_duration=300.000000
+	object={
+		name="buddha_big"
+		hidden_on_start=no
+		position={ 2488.500 -1.000 1280.500 }
+		rotation={ 0.0000 25.8456 0.0000 }
+	}
+}
+type={
+	type="nammi2_buddha_statues_small_entity"
+	use_animation=no
+	scale=0.120000
+	time_duration=300.000000
+	object={
+		name="buddha_small"
+		hidden_on_start=no
+		position={ 2491.500 -0.200 1283.500 }
+		rotation={ 0.0000 -16.5683 0.0000 }
+	}
+}
+type={
+	type="nammi2_stonehenge_entity"
+	use_animation=no
+	scale=0.180000
+	time_duration=300.000000
+	object={
+		name="stonehenge"
+		hidden_on_start=no
+		position={ 1771.500 0.150 1540.500 }
+		rotation={ 0.0000 -3.4163 0.0000 }
+	}
+}
+type={
+	type="nammi2_moai_entity"
+	use_animation=no
+	scale=0.300000
+	time_duration=300.000000
+	object={
+		name="moai"
+		hidden_on_start=no
+		position={ 587.500 0.150 569.500 }
+		rotation={ 0.0000 -5.2669 0.0000 }
+	}
+}
+type={
+	type="nammi2_forbidden_city_entity"
+	use_animation=no
+	scale=0.350000
+	time_duration=300.000000
+	object={
+		name="forbidden_city"
+		hidden_on_start=no
+		position={ 3023.500 -0.020 1352.500 }
+		rotation={ 0.0000 -31.9012 0.0000 }
+	}
+}
+type={
+	type="nammi2_himeji_castle_entity"
+	use_animation=no
+	scale=0.290000
+	time_duration=300.000000
+	object={
+		name="himeji_castle"
+		hidden_on_start=no
+		position={ 3219.500 -0.300 1303.500 }
+		rotation={ 0.0000 -26.2694 0.0000 }
+	}
+}
+type={
+	type="kiel_canal"
+	use_animation=no
+	time_duration=300.000000
+	scale=0.919119
+	always_visible=yes
+	visible_in_all_map_modes=yes
+	object={
+		name="kiel_canal"
+		hidden_on_start=yes
+		position={ 1889.500 -0.100 1591.500 }
+		rotation={ 0.0000 -47.3216 0.0000 }
+	}
+}
+type={
+	type="suez_canal"
+	use_animation=no
+	scale=0.545011
+	time_duration=300.000000
+	always_visible=yes
+	visible_in_all_map_modes=yes
+	object={
+		name="suez_canal"
+		hidden_on_start=yes
+		position={ 2122.500 0.100 1245.500 }
+		rotation={ 0.0000 1.4391 0.0000 }
+	}
+}
+type={
+	type="panama_canal"
+	use_animation=no
+	scale=1.006008
+	time_duration=300.000000
+	always_visible=yes
+	visible_in_all_map_modes=yes
+	object={
+		name="panama_canal"
+		hidden_on_start=yes
+		position={ 936.500 0.000 1005.500 }
+		rotation={ 0.0000 25.4871 0.0000 }
+	}
+}
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_0" hidden_on_start=no position={ 0 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_256" hidden_on_start=no position={ 256 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_512" hidden_on_start=no position={ 512 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_768" hidden_on_start=no position={ 768 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_1024" hidden_on_start=no position={ 1024 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_1280" hidden_on_start=no position={ 1280 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_center_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_center_1536" hidden_on_start=no position={ 1536 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_2304" hidden_on_start=no position={ 2304 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_2560" hidden_on_start=no position={ 2560 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_2816" hidden_on_start=no position={ 2816 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_3072" hidden_on_start=no position={ 3072 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_right_3328" hidden_on_start=no position={ 3328 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_top_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_top_left_3584" hidden_on_start=no position={ 3584 18 2816 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_0" hidden_on_start=no position={ 0 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_256" hidden_on_start=no position={ 256 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_512" hidden_on_start=no position={ 512 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_768" hidden_on_start=no position={ 768 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_1024" hidden_on_start=no position={ 1024 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_1280" hidden_on_start=no position={ 1280 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_1536" hidden_on_start=no position={ 1536 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_1792" hidden_on_start=no position={ 1792 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_2048" hidden_on_start=no position={ 2048 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_2304" hidden_on_start=no position={ 2304 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_2560" hidden_on_start=no position={ 2560 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_2816" hidden_on_start=no position={ 2816 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_3072" hidden_on_start=no position={ 3072 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_right_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_right_3328" hidden_on_start=no position={ 3328 18 0 } rotation={ 0 0 0 } } }
+
+type={ type="frame_bottom_left_entity" use_animation=no always_visible=yes scale=0.5 object={ name="mercator_frame_bottom_left_3584" hidden_on_start=no position={ 3584 18 0 } rotation={ 0 0 0 } } }

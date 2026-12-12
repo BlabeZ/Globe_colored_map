@@ -1,0 +1,21 @@
+# Local Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Staging directories created by the two builders
+.eu4-build-*/
+.visual-*/
+
+# Local tools, runtime logs and saves
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.log
+*.eu4
+Thumbs.db
+.DS_Store

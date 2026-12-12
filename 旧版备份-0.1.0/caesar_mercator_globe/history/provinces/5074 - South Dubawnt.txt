@@ -1,0 +1,13 @@
+# 墨卡托投影; 1444 normal province. Geographic working name.
+culture = chipewyan
+religion = totemism
+capital = "South Dubawnt"
+trade_goods = fur
+hre = no
+base_tax = 1
+base_production = 1
+base_manpower = 1
+native_size = 3
+native_ferocity = 1
+native_hostileness = 1
+discovered_by = north_american
