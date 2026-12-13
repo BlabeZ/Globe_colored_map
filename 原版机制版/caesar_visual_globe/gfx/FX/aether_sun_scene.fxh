@@ -6,6 +6,11 @@ Code
 // A compact, deliberately artistic finite-distance Sun. The surface lighting
 // keeps using the same geographic direction; only the visible disc is drawn
 // at a compressed distance so it remains present in ordinary globe views.
+float3 CMG_SunOffset(float earthRadius,float3 direction)
+{
+    return direction*(earthRadius*7.5f);
+}
+
 void AG_SunGeometry(float3 earthCenter,float earthRadius,float3 towardSun,
     out float3 sunCenter,out float sunRadius)
 {
@@ -13,12 +18,10 @@ void AG_SunGeometry(float3 earthCenter,float earthRadius,float3 towardSun,
     // Keep the visible solar body on the same radial vector used by the
     // surface-light model, but put it far enough out to read as a star.
     // The compressed artistic scale remains deliberately non-astronomical.
-    sunCenter=earthCenter+direction*(earthRadius*7.5f);
-    // A remote stellar disc should not inflate like the nearby lunar body.
-    // Bound its angular radius to ~5.5 degrees in the closer orbital view;
-    // the far-side radius remains large enough to read above the Moon.
+    sunCenter=earthCenter+CMG_SunOffset(earthRadius,direction);
+    // A sphere of radius distance * sin(angular radius) spans 1919 arcsec.
     float cameraDistance=length(sunCenter-vCamPos);
-    sunRadius=max(min(earthRadius*0.85f,cameraDistance*0.095f),0.001f);
+    sunRadius=cameraDistance*0.0046517705f;
 }
 
 // Exact positive ray/sphere distance. The ray direction must be normalized.
@@ -28,8 +31,9 @@ bool AG_SunRaySphereHit(float3 rayOrigin,float3 rayDirection,
 {
     float3 offset=rayOrigin-sphereCenter;
     float b=dot(offset,rayDirection);
-    float c=dot(offset,offset)-sphereRadius*sphereRadius;
-    float discriminant=b*b-c;
+    // Avoid subtracting two nearly equal squared distances at the limb.
+    float3 closest=offset-rayDirection*b;
+    float discriminant=sphereRadius*sphereRadius-dot(closest,closest);
     if (discriminant<0.0f)
     {
         hitDistance=-1.0f;
@@ -77,9 +81,9 @@ float4 AG_SunRay(in sampler2D atlas,float3 rayOrigin,float3 rayDirection,float3 
     float haloOuterSquared=radiusSquared*haloOuterScale*haloOuterScale;
     if (closestSquared>=haloOuterSquared) return float4(0.0f,0.0f,0.0f,0.0f);
 
-    float normalizedEdge=(radiusSquared-closestSquared)/max(radiusSquared,0.000001f);
-    float discCoverage=smoothstep(-0.018f,0.006f,normalizedEdge);
-    float q=sqrt(max(closestSquared/radiusSquared,0.0f));
+    float q=sqrt(closestSquared/radiusSquared);
+    float pixelSpan=angularFootprint*along/sunRadius;
+    float discCoverage=CMG_SunCoverage(q,pixelSpan);
     float outside=max(q-1.0f,0.0f);
     // Soft compact white inner corona plus a fainter amber outer falloff.
     // Filaments are original low-frequency fields fixed to the solar frame.
@@ -89,18 +93,18 @@ float4 AG_SunRay(in sampler2D atlas,float3 rayOrigin,float3 rayDirection,float3 
     float haloCoverage=1.0f-smoothstep(1.65f,haloOuterScale,q);
     float haloAlpha=(0.20f*exp2(-outside*8.0f)
         +0.045f*exp2(-outside*3.2f)*filament)*haloCoverage;
-    float3 hitNormal;
-    float sphereDistance;
-    bool sphereHit=AG_SunRaySphereHit(rayOrigin,rayDirection,sunCenter,
-        sunRadius,sphereDistance,hitNormal);
-    if (sphereHit) hitDistance=sphereDistance;
-    else if (haloAlpha>0.0f) hitDistance=along;
-
-    float viewFacing=sphereHit ? saturate(dot(hitNormal,-rayDirection)) : 0.0f;
+    // Reuse the transverse distance for depth and for the tangent fringe.
+    float depth=sqrt(max(0.0f,radiusSquared-closestSquared));
+    hitDistance=along-depth;
+    float3 hitNormal=AG_SafeNormalize(closest-rayDirection*depth);
+    float viewFacing=saturate(depth/sunRadius);
     float3 haloColor=lerp(float3(1.0f,0.93f,0.79f),float3(1.0f,0.72f,0.40f),saturate(outside));
-    float3 discColor=CMG_Photosphere(atlas,hitNormal,angularFootprint*along/sunRadius,viewFacing);
-    float3 color=lerp(haloColor,discColor,discCoverage);
-    return float4(color,max(discCoverage,haloAlpha));
+    float3 discColor=CMG_Photosphere(atlas,hitNormal,pixelSpan,viewFacing);
+    // The caller blends straight alpha. Only the uncovered part shows corona.
+    float corona=(1.0f-discCoverage)*haloAlpha*0.55f;
+    float alpha=discCoverage+corona;
+    float3 color=(discColor*discCoverage+haloColor*corona)/max(0.00001f,alpha);
+    return float4(color,alpha);
 }
 
 #endif

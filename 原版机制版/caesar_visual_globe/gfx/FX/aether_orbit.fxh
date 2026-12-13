@@ -74,7 +74,8 @@ float3 AG_BaseCompositeMoon(in sampler2D atlas,float3 color,float3 carrier,float
     float moonDistance;
     float4 moon=AG_MoonRay(atlas,vCamPos,ray,AG_Center(),AG_Radius(),
         AG_GeographicAxisDirection(0.0f,0.0f),
-        AG_GeographicAxisDirection(AG_PI*0.5f,5.0f*AG_DEGREES),AG_SunDirection(),
+        AG_GeographicAxisDirection(AG_PI*0.5f,5.0f*AG_DEGREES),
+        CMG_SunOffset(AG_Radius(),AG_SunDirection()),1.0f,
         AG_AnimationTime()+95.0f,600.0f,moonDistance);
     return AG_CompositeOrbitalBodies(atlas,color,ray,earthDistance,moon,moonDistance);
 }

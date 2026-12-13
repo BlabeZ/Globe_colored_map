@@ -55,19 +55,23 @@ PixelShader = {
         static const float AG_MENU_RADIUS = 0.295f;
         static const float2 AG_MENU_CENTER = float2(0.50f, 0.43f);
 
+        // The same centre drives the disc, globe and lunar terminator.
+        static const float3 CMG_MENU_SUN = float3(-0.60f, 0.19f, 0.25f);
+
         float3 AG_MenuSun(float2 p)
         {
             // A fixed, distant warm-white star balances the Earth; the Moon
             // remains the only body following an orbit in the menu.
-            float2 sunPosition = float2(-0.60f, 0.19f);
+            float2 sunPosition = CMG_MENU_SUN.xy;
             float d = length(p - sunPosition);
-            float q = d / 0.045f;
-            float pixelSpan=abs(ddx(p.x))/0.045f;
+            const float sunRadius=0.0056152445f;
+            float q=d/sunRadius;
+            float pixelSpan=abs(ddx(p.x))/sunRadius;
             if (q>2.15f) return float3(0,0,0);
-            float disc = 1.0f - smoothstep(0.96f, 1.04f, q);
+            float disc=CMG_SunCoverage(q,pixelSpan);
             float mu = sqrt(saturate(1.0f - q*q));
             float outside=max(q-1.0f,0.0f);
-            float2 coronaCoord=(p-sunPosition)/0.045f;
+            float2 coronaCoord=(p-sunPosition)/sunRadius;
             float filament=0.90f+0.10f*sin(dot(coronaCoord,float2(9.1f,4.7f)))
                 *sin(dot(coronaCoord,float2(-5.3f,8.1f)));
             float innerCorona=0.20f*exp2(-outside*8.0f);
@@ -76,7 +80,7 @@ PixelShader = {
             float3 body = CMG_Photosphere(MapTexture,float3(coronaCoord,mu),pixelSpan,mu);
             float3 corona=lerp(float3(1.0f,0.93f,0.79f),float3(1.0f,0.72f,0.40f),saturate(outside))
                 *(innerCorona+outerCorona)*coronaMask;
-            return body * disc + corona;
+            return body * disc + 0.55f * corona;
         }
 
         float3 AG_MenuScene(float2 uv, float aspect, float phase)
@@ -98,12 +102,12 @@ PixelShader = {
             float4 surface=AG_FilteredAtlas(MapTexture,float2(u,sv),1.0f);
             float3 albedo=surface.rgb;
             float cloud = saturate((AG_FilteredAtlas(MapTexture,float2(u,cv),0.0f).a - 0.08f) * 0.38f);
-            float3 sun = normalize(float3(-0.48f, 0.25f, 0.83f));
+            float3 sun = normalize(CMG_MENU_SUN);
             float ndl=dot(n,sun);
             float day=smoothstep(-0.10f,0.16f,ndl);
             float diffuse=pow(saturate(ndl),0.90f);
             float limb = pow(saturate(1.0f - z), 1.45f);
-            float3 ground = albedo * (0.27f + 0.94f * diffuse);
+            float3 ground = albedo * (0.39f + 0.82f * diffuse);
             ground = lerp(ground, lerp(float3(0.20f, 0.23f, 0.28f),
                 float3(0.90f, 0.93f, 0.97f), diffuse), cloud);
             float glint=pow(saturate(dot(n,normalize(sun+float3(0,0,1)))),110.0f);
@@ -126,7 +130,7 @@ PixelShader = {
             float moonDistance;
             float4 moon = AG_MoonRay(MapTexture,float3(p, 4.0f), float3(0, 0, -1),
                 float3(0, 0, 0), AG_MENU_RADIUS, float3(1, 0, 0),
-                normalize(float3(0, 0.23f, 0.97f)), sun,
+                normalize(float3(0, 0.23f, 0.97f)), CMG_MENU_SUN, -1.0f,
                 phase * 600.0f + 95.0f, 600.0f, moonDistance);
             if (moonDistance > 0.0f && moonDistance < earthDistance)
                 color = lerp(color, moon.rgb, moon.a);

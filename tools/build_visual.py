@@ -15,7 +15,7 @@ from build import VISUAL_PARENTS, workshop_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "caesar_visual_globe"
-DESC = '''version="0.3.4"
+DESC = '''version="0.3.6"
 tags={
     "Graphics"
 }

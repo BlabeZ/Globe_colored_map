@@ -36,7 +36,8 @@ void AG_MoonGeometry(
     // Tidal-lock the lunar surface toward Earth as the moon revolves.
     moonForward = -radial;
     moonEast = normalize( cross( orbitNormal, moonForward ) );
-    moonNorth = cross( moonForward, moonEast );
+    // Both orbit bases run south at U x V. Keep lunar north up.
+    moonNorth = -orbitNormal;
 }
 
 // Exact positive intersection distance for a ray and a sphere. The ray
@@ -83,12 +84,20 @@ float4 CMG_BodySample(in sampler2D atlas,float3 n,float pixelSpan,float facing)
     return tex2Dlod(atlas,float4(CMG_BodyUV(n),0.0f,lod));
 }
 
+// A one-pixel transition remains smooth when the Sun is only 12 pixels wide.
+float CMG_SunCoverage(float q,float pixelSpan)
+{
+    float edge=max(0.001f,0.60f*pixelSpan);
+    return 1.0f-smoothstep(1.0f-edge,1.0f+edge,q);
+}
+
 float3 CMG_Photosphere(in sampler2D atlas,float3 n,float pixelSpan,float facing)
 {
-    float heat=CMG_BodySample(atlas,n,pixelSpan,facing).g;
+    // Limit contrast in unresolved spots. Match the day-side land/sea sample.
+    float heat=lerp(0.52f,CMG_BodySample(atlas,n,pixelSpan,facing).g,0.55f);
     float3 gold=lerp(float3(1.0f,0.46f,0.10f),float3(1.0f,0.97f,0.72f),heat);
     float umbra=0.55f+0.45f*smoothstep(0.0f,0.24f,heat);
-    return gold*umbra*lerp(float3(0.95f,0.67f,0.45f),float3(1,1,1),sqrt(facing));
+    return gold*(0.74f*umbra)*lerp(float3(0.95f,0.67f,0.45f),float3(1,1,1),sqrt(facing));
 }
 
 float4 AG_MoonRay(in sampler2D atlas,
@@ -98,7 +107,8 @@ float4 AG_MoonRay(in sampler2D atlas,
     float earthRadius,
     float3 orbitBasisU,
     float3 orbitBasisV,
-    float3 towardSun,
+    float3 sunOffset,
+    float eastSign,
     float sceneTimeSeconds,
     float orbitPeriodSeconds,
     out float hitDistance )
@@ -141,16 +151,26 @@ float4 AG_MoonRay(in sampler2D atlas,
     hitDistance = discriminant < 0.0f ? -b : candidateDistance;
     float3 surfaceNormal = normalize( rayOrigin + rayDirection * hitDistance - moonCenter );
     float3 localNormal = float3(
-        dot( surfaceNormal, moonEast ),
+        // The menu uses XY on screen, the map uses XZ.
+        eastSign * dot( surfaceNormal, moonEast ),
         dot( surfaceNormal, moonNorth ),
         dot( surfaceNormal, moonForward ) );
 
     float facing=saturate(dot(surfaceNormal,-rayDirection));
     float pixelSpan=(originFootprint+angularFootprint*abs(hitDistance))/moonRadius;
     float rock=CMG_BodySample(atlas,localNormal,pixelSpan,facing).a;
-    float diffuse=saturate(dot(surfaceNormal,normalize(towardSun)));
+    // Use the actual luminous centre. All positions below are Earth-relative.
+    float3 pointFromEarth=moonCenter-earthCenter+surfaceNormal*moonRadius;
+    float3 lightDir=normalize(sunOffset-pointFromEarth);
+    float diffuse=saturate(dot(surfaceNormal,lightDir));
+    // Closest approach of the light ray to Earth. A soft penumbra and
+    // copper-coloured residual light keep the eclipsed disc visible.
+    float3 closest=pointFromEarth-lightDir*min(0.0f,dot(pointFromEarth,lightDir));
+    float clearance=dot(closest,closest)/(earthRadius*earthRadius);
+    float sunlight=smoothstep(0.74f,1.30f,clearance);
     float3 earthshine=float3(0.15f,0.18f,0.23f);
-    float3 light=lerp(earthshine,float3(1.0f,0.98f,0.93f),sqrt(diffuse));
+    float3 lit=lerp(float3(0.48f,0.28f,0.22f),float3(1.0f,0.98f,0.93f),sunlight);
+    float3 light=lerp(earthshine,lit,sqrt(diffuse));
     float3 color=(0.30f+0.76f*rock)*light*(0.86f+0.14f*facing);
     return float4( color, coverage );
 }

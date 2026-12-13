@@ -24,7 +24,8 @@ float3 AG_CompositeMoon(in sampler2D atlas,float3 color,float3 carrier,float ear
     if (fade>0.0f)
         moon=AG_MoonRay(atlas,vCamPos,ray,center,radius,
             AG_GeographicAxisDirection(0.0f,0.0f),
-            AG_GeographicAxisDirection(AG_PI*0.5f,5.0f*AG_DEGREES),sun,
+            AG_GeographicAxisDirection(AG_PI*0.5f,5.0f*AG_DEGREES),
+            CMG_SunOffset(radius,sun),1.0f,
             sceneTime+95.0f,600.0f,moonDistance);
     float moonOpacity=0.0f;
     if (moonDistance>0.0f && moonDistance<earthDistance)

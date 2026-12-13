@@ -1,4 +1,5 @@
 """Pack Moon and Sun surface fields into unused BC3 blocks of the five atlases."""
+import math
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,12 @@ from seasonal_atlas import SEASONS, encode_blocks
 X, Y, SIZE = 768, 32, 192
 LEVELS = range(3, 6)
 PAD = 4
+# Apparent diameter at 1 AU, in arcseconds. The orthographic menu borrows
+# the globe's on-axis scale at the reference 45-degree vertical field of view.
+# https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
+SUN_HALF_ANGLE = math.radians(1919 / 7200)
+SUN_RADIUS_RATIO = math.sin(SUN_HALF_ANGLE)
+MENU_SUN_RADIUS = math.tan(SUN_HALF_ANGLE) / (2 * math.tan(math.radians(22.5)))
 SOURCES = """Lunar albedo adapted from the 2025 CGI Moon Kit (lroc_color_2k.jpg).
 Credit: NASA's Scientific Visualization Studio, Ernie Wright. LRO / LROC / LOLA.
 https://svs.gsfc.nasa.gov/4720/
@@ -122,6 +129,27 @@ def check(mod):
     ):
         if call not in (fx/shader).read_text("latin1"):
             raise ValueError(f"Missing orbital texture binding in {shader}")
+    # The menu, intro and the two alternate sky passes must light the same
+    # surface that the camera sees. Catch stale generated shaders on upgrades.
+    moon = (fx/"aether_moon_scene.fxh").read_text("latin1")
+    if _MOON not in moon or _SHARED not in moon or "moonNorth = -orbitNormal;" not in moon:
+        raise ValueError("Rebuild the lunar orientation and finite-distance lighting")
+    for shader, source in (
+        ("aether_scene020.fxh", "CMG_SunOffset(radius,sun),1.0f,"),
+        ("aether_orbit.fxh", "CMG_SunOffset(AG_Radius(),AG_SunDirection()),1.0f,"),
+        ("aether_sun_scene.fxh", "sunCenter=earthCenter+CMG_SunOffset(earthRadius,direction);"),
+        ("aether_sun_scene.fxh", f"sunRadius=cameraDistance*{SUN_RADIUS_RATIO:.10f}f;"),
+    ):
+        if source not in (fx/shader).read_text("latin1"):
+            raise ValueError(f"Inconsistent Sun position in {shader}")
+    scenes = []
+    for name in ("aether_menu.shader", "aether_menu_intro.shader"):
+        menu_shader = (fx/name).read_text("latin1")
+        scenes.append(_span(menu_shader, "static const float3 CMG_MENU_SUN", "float AG_MenuVisibility"))
+    if scenes[0] != scenes[1] or "CMG_MENU_SUN, -1.0f," not in scenes[0]:
+        raise ValueError("The menu and intro must use the same Sun and Moon")
+    if f"float sunRadius={MENU_SUN_RADIUS:.10f}f;" not in scenes[0]:
+        raise ValueError("Menu Sun does not match the orbital angular scale")
     menu, *seasons = _atlases(mod)
     for level in LEVELS:
         blocks = _region(menu, level)
@@ -153,12 +181,20 @@ float4 CMG_BodySample(in sampler2D atlas,float3 n,float pixelSpan,float facing)
     return tex2Dlod(atlas,float4(CMG_BodyUV(n),0.0f,lod));
 }
 
+// A one-pixel transition remains smooth when the Sun is only 12 pixels wide.
+float CMG_SunCoverage(float q,float pixelSpan)
+{
+    float edge=max(0.001f,0.60f*pixelSpan);
+    return 1.0f-smoothstep(1.0f-edge,1.0f+edge,q);
+}
+
 float3 CMG_Photosphere(in sampler2D atlas,float3 n,float pixelSpan,float facing)
 {
-    float heat=CMG_BodySample(atlas,n,pixelSpan,facing).g;
+    // Limit contrast in unresolved spots. Match the day-side land/sea sample.
+    float heat=lerp(0.52f,CMG_BodySample(atlas,n,pixelSpan,facing).g,0.55f);
     float3 gold=lerp(float3(1.0f,0.46f,0.10f),float3(1.0f,0.97f,0.72f),heat);
     float umbra=0.55f+0.45f*smoothstep(0.0f,0.24f,heat);
-    return gold*umbra*lerp(float3(0.95f,0.67f,0.45f),float3(1,1,1),sqrt(facing));
+    return gold*(0.74f*umbra)*lerp(float3(0.95f,0.67f,0.45f),float3(1,1,1),sqrt(facing));
 }
 
 """
@@ -166,9 +202,18 @@ float3 CMG_Photosphere(in sampler2D atlas,float3 n,float pixelSpan,float facing)
 _MOON = """    float facing=saturate(dot(surfaceNormal,-rayDirection));
     float pixelSpan=(originFootprint+angularFootprint*abs(hitDistance))/moonRadius;
     float rock=CMG_BodySample(atlas,localNormal,pixelSpan,facing).a;
-    float diffuse=saturate(dot(surfaceNormal,normalize(towardSun)));
+    // Use the actual luminous centre. All positions below are Earth-relative.
+    float3 pointFromEarth=moonCenter-earthCenter+surfaceNormal*moonRadius;
+    float3 lightDir=normalize(sunOffset-pointFromEarth);
+    float diffuse=saturate(dot(surfaceNormal,lightDir));
+    // Closest approach of the light ray to Earth. A soft penumbra and
+    // copper-coloured residual light keep the eclipsed disc visible.
+    float3 closest=pointFromEarth-lightDir*min(0.0f,dot(pointFromEarth,lightDir));
+    float clearance=dot(closest,closest)/(earthRadius*earthRadius);
+    float sunlight=smoothstep(0.74f,1.30f,clearance);
     float3 earthshine=float3(0.15f,0.18f,0.23f);
-    float3 light=lerp(earthshine,float3(1.0f,0.98f,0.93f),sqrt(diffuse));
+    float3 lit=lerp(float3(0.48f,0.28f,0.22f),float3(1.0f,0.98f,0.93f),sunlight);
+    float3 light=lerp(earthshine,lit,sqrt(diffuse));
     float3 color=(0.30f+0.76f*rock)*light*(0.86f+0.14f*facing);
 """
 
@@ -190,43 +235,102 @@ def _shaders(fx):
     patch("aether_moon_scene.fxh", [
         ("Procedural, sampler-free lunar disc", "Textured lunar disc"),
         ("Tidal-lock the procedural markings", "Tidal-lock the lunar surface"),
+        ("moonNorth = cross( moonForward, moonEast );",
+         "// Both orbit bases run south at U x V. Keep lunar north up.\n    moonNorth = -orbitNormal;"),
         (("// A soft, bowl-shaped crater", "float4 AG_MoonRay("), _SHARED),
         ("float4 AG_MoonRay(", "float4 AG_MoonRay(in sampler2D atlas,"),
+        ("float3 towardSun,", "float3 sunOffset,\n    float eastSign,"),
+        ("dot( surfaceNormal, moonEast ),",
+         "// The menu uses XY on screen, the map uses XZ.\n        eastSign * dot( surfaceNormal, moonEast ),"),
         ("float angularFootprint=0.0f;", "float angularFootprint=0.0f,originFootprint=0.0f;"),
         ("    angularFootprint=max(", "    originFootprint=max(length(ddx(rayOrigin)),length(ddy(rayOrigin)));\n    angularFootprint=max("),
         (("    // Broad, subdued lunar maria.", "    return float4( color, coverage );"), _MOON),
     ])
     patch("aether_sun_scene.fxh", [
+        ("void AG_SunGeometry(", """float3 CMG_SunOffset(float earthRadius,float3 direction)
+{
+    return direction*(earthRadius*7.5f);
+}
+
+void AG_SunGeometry("""),
+        (("    sunCenter=earthCenter+", "\n}"),
+         f"""    sunCenter=earthCenter+CMG_SunOffset(earthRadius,direction);
+    // A sphere of radius distance * sin(angular radius) spans 1919 arcsec.
+    float cameraDistance=length(sunCenter-vCamPos);
+    sunRadius=cameraDistance*{SUN_RADIUS_RATIO:.10f}f;"""),
+        (("    float c=dot(offset,offset)", "    if (discriminant<"),
+         """    // Avoid subtracting two nearly equal squared distances at the limb.
+    float3 closest=offset-rayDirection*b;
+    float discriminant=sphereRadius*sphereRadius-dot(closest,closest);
+"""),
         ("float4 AG_SunRay(", "float4 AG_SunRay(in sampler2D atlas,"),
         ("    float3 offset=rayOrigin-sunCenter;", """    float angularFootprint=0.0f;
 #ifdef PIXEL_SHADER
     angularFootprint=max(length(ddx(rayDirection)),length(ddy(rayDirection)));
 #endif
     float3 offset=rayOrigin-sunCenter;"""),
-        (("    float3 discColor=lerp(", "    float3 color=lerp(haloColor"),
-         "    float3 discColor=CMG_Photosphere(atlas,hitNormal,angularFootprint*along/sunRadius,viewFacing);\n"),
+        (("    float normalizedEdge=", "    float outside="),
+         """    float q=sqrt(closestSquared/radiusSquared);
+    float pixelSpan=angularFootprint*along/sunRadius;
+    float discCoverage=CMG_SunCoverage(q,pixelSpan);
+"""),
+        (("    float3 hitNormal;\n    float sphereDistance;", "    float3 haloColor="),
+         """    // Reuse the transverse distance for depth and for the tangent fringe.
+    float depth=sqrt(max(0.0f,radiusSquared-closestSquared));
+    hitDistance=along-depth;
+    float3 hitNormal=AG_SafeNormalize(closest-rayDirection*depth);
+    float viewFacing=saturate(depth/sunRadius);
+"""),
+        (("    float3 discColor=lerp(", "\n}"),
+         """    float3 discColor=CMG_Photosphere(atlas,hitNormal,pixelSpan,viewFacing);
+    // The caller blends straight alpha. Only the uncovered part shows corona.
+    float corona=(1.0f-discCoverage)*haloAlpha*0.55f;
+    float alpha=discCoverage+corona;
+    float3 color=(discColor*discCoverage+haloColor*corona)/max(0.00001f,alpha);
+    return float4(color,alpha);"""),
     ])
     for name in ("aether_menu.shader", "aether_menu_intro.shader"):
-        patch(name, [
-            ("    float disc = 1.0f - smoothstep(0.96f, 1.04f, q);",
-             "    float pixelSpan=abs(ddx(p.x))/0.045f;\n            if (q>2.15f) return float3(0,0,0);\n"
-             "            float disc = 1.0f - smoothstep(0.96f, 1.04f, q);"),
+        menu = [
+            ("        float3 AG_MenuSun(", """        // The same centre drives the disc, globe and lunar terminator.
+        static const float3 CMG_MENU_SUN = float3(-0.60f, 0.19f, 0.25f);
+
+        float3 AG_MenuSun("""),
+            ("float2 sunPosition = float2(-0.60f, 0.19f);", "float2 sunPosition = CMG_MENU_SUN.xy;"),
+            ("float3 sun = normalize(float3(-0.48f, 0.25f, 0.83f));\n            float ndl=",
+             "float3 sun = normalize(CMG_MENU_SUN);\n            float ndl="),
+            ("0.27f + 0.94f * diffuse", "0.39f + 0.82f * diffuse"),
+            ("normalize(float3(0, 0.23f, 0.97f)), sun,",
+             "normalize(float3(0, 0.23f, 0.97f)), CMG_MENU_SUN, -1.0f,"),
+            (("            float q = d / 0.045f;", "            float mu ="),
+             f"""            const float sunRadius={MENU_SUN_RADIUS:.10f}f;
+            float q=d/sunRadius;
+            float pixelSpan=abs(ddx(p.x))/sunRadius;
+            if (q>2.15f) return float3(0,0,0);
+            float disc=CMG_SunCoverage(q,pixelSpan);
+"""),
+            ("(p-sunPosition)/0.045f", "(p-sunPosition)/sunRadius"),
             (("            float3 body = lerp(", "            float3 corona=lerp("),
              "            float3 body = CMG_Photosphere(MapTexture,float3(coronaCoord,mu),pixelSpan,mu);\n"),
-            ("body * disc * (0.88f + 0.12f*mu)", "body * disc"),
+            ("body * disc * (0.88f + 0.12f*mu) + corona", "body * disc + 0.55f * corona"),
             ("original procedural lunar body", "textured lunar body"),
             ("AG_MoonRay(float3(p,", "AG_MoonRay(MapTexture,float3(p,"),
-        ])
+        ]
+        if name == "aether_menu_intro.shader":
+            menu.append(("normalize(float3(-0.48f, 0.25f, 0.83f))", "normalize(CMG_MENU_SUN)"))
+        patch(name, menu)
     moon = ("AG_MoonRay(vCamPos,", "AG_MoonRay(atlas,vCamPos,")
     compose = ("AG_CompositeOrbitalBodies(color,", "AG_CompositeOrbitalBodies(atlas,color,")
     patch("aether_orbit.fxh", [
         ("AG_CompositeOrbitalBodies(float3", "AG_CompositeOrbitalBodies(in sampler2D atlas,float3"),
         ("AG_BaseCompositeMoon(float3", "AG_BaseCompositeMoon(in sampler2D atlas,float3"),
         ("AG_SunRay(vCamPos,", "AG_SunRay(atlas,vCamPos,"), moon, compose,
+        ("5.0f*AG_DEGREES),AG_SunDirection(),",
+         "5.0f*AG_DEGREES),\n        CMG_SunOffset(AG_Radius(),AG_SunDirection()),1.0f,"),
     ])
     patch("aether_scene020.fxh", [
         ("AG_CompositeMoon(float3", "AG_CompositeMoon(in sampler2D atlas,float3"),
         ("AG_BaseCompositeMoon(color,", "AG_BaseCompositeMoon(atlas,color,"), moon, compose,
+        ("5.0f*AG_DEGREES),sun,", "5.0f*AG_DEGREES),\n            CMG_SunOffset(radius,sun),1.0f,"),
     ])
     patch("pdxmap.shader", [
         ("AG_CompositeMoon(surface.rgb,", "AG_CompositeMoon(TerrainColorTint,surface.rgb,"),
