@@ -196,7 +196,16 @@ PixelShader =
 {
 	MainCode PixelShader
 	[[
-		float4 main( VS_OUTPUT v ) : PDX_COLOR
+		// Map fonts can store a translucent grey shadow in the same
+        // texture as the dark strokes. Alpha alone turns both into ink.
+        float CMG_NameMask(float4 glyph, float separation)
+        {
+            float grey = dot(glyph.rgb, float3(0.299f, 0.587f, 0.114f));
+            float shadow = smoothstep(0.06f, 0.48f, grey);
+            return glyph.a * (1.0f - 0.94f * separation * shadow);
+        }
+
+        float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
 			// Aether Globe: discard the far hemisphere and soften the visible limb.
 			clip( v.vAGVisibility );
@@ -209,16 +218,31 @@ PixelShader =
             // The day/night boundary moves through countries. Keep ink dark on
             // both sides. A fine warm keyline separates dark ink from deep
             // country colours, with stronger coverage on the globe.
-            // Sample in screen pixels so oblique labels keep the same halo.
-            float2 du = ddx(v.vTexCoord)*0.85f;
-            float2 dv = ddy(v.vTexCoord)*0.85f;
-            float outline = lerp(0.55f,1.0f,AG_MaterialAmount());
+            float globe = AG_MaterialAmount();
+            float outline = lerp(0.55f,1.0f,globe);
             {
-                float rim = max(max(tex2D(DiffuseTexture,v.vTexCoord+du).a,
-                                    tex2D(DiffuseTexture,v.vTexCoord-du).a),
-                                max(tex2D(DiffuseTexture,v.vTexCoord+dv).a,
-                                    tex2D(DiffuseTexture,v.vTexCoord-dv).a));
-                float coverage = vSample.a*(1.7f-0.7f*vSample.a);
+                // Measure UV per screen pixel in units of the 1024-wide stock
+                // atlas. Dense CJK sheets use much smaller UVs per glyph.
+                // Keep the original weight on the flat map and ease back to
+                // it when small or foreshortened strokes merge with the shadow.
+                float2 dx = ddx(v.vTexCoord);
+                float2 dy = ddy(v.vTexCoord);
+                float footprint = 1024.0f*sqrt(max(dot(dx,dx),dot(dy,dy)));
+                float separation = globe*(1.0f-smoothstep(0.65f,1.60f,footprint));
+
+                // Reuse the four outline taps as a rotated subpixel grid
+                // for sharp strokes, including font sheets with no mipmaps.
+                float2 du = lerp(dx*0.85f, dx*0.375f + dy*0.125f, separation);
+                float2 dv = lerp(dy*0.85f, dy*0.375f - dx*0.125f, separation);
+                float4 taps;
+                taps.x = CMG_NameMask(tex2D(DiffuseTexture,v.vTexCoord+du),separation);
+                taps.y = CMG_NameMask(tex2D(DiffuseTexture,v.vTexCoord-du),separation);
+                taps.z = CMG_NameMask(tex2D(DiffuseTexture,v.vTexCoord+dv),separation);
+                taps.w = CMG_NameMask(tex2D(DiffuseTexture,v.vTexCoord-dv),separation);
+                float rim = max(max(taps.x,taps.y),max(taps.z,taps.w));
+                float mask = CMG_NameMask(vSample,separation);
+                mask = lerp(mask,dot(taps,float4(0.25f,0.25f,0.25f,0.25f)),0.8f*separation);
+                float coverage = mask*(1.7f-0.7f*mask);
                 float halo = rim*(1.0f-coverage)*0.57f;
                 float opacity = coverage+halo;
                 float3 ink = float3(0.048f,0.037f,0.032f);

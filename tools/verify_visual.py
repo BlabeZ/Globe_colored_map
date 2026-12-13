@@ -10,6 +10,7 @@ from balance_map import read_ids, sets
 import visual_focus
 import visual_blocks
 import visual_bodies
+import visual_menu
 import visual_names
 
 
@@ -19,6 +20,8 @@ def check_names(mod, towns, displacement):
     if (visual_names._fit_code() not in shader or "AG_DetailVisibility()" in shader
             or "vPos.xyz = CMG_NamePosition(vPos.xyz);" not in shader):
         raise ValueError("Missing globe label projection or names still follow the detail fade")
+    if visual_names._MASK not in shader or visual_names._INK not in shader:
+        raise ValueError("Rebuild mapname.shader with the current globe font and outline masks")
 
     # CPU equivalent of CMG_NameShift. A common longitudinal offset cancels
     # when rendering relative to the focus. Latitude has no such freedom.
@@ -49,7 +52,7 @@ def check(game, balanced, mod):
         rel = p.relative_to(mod)
         if (rel.parts[0] == "geography_licenses" or
                 (rel.parent.as_posix() == "gfx/FX" and rel.suffix in {".shader", ".fxh"}) or
-                rel.as_posix() in {"descriptor.mod", "GEOGRAPHY_SOURCES.txt",
+                rel.as_posix() in {"descriptor.mod", "thumbnail.png", "GEOGRAPHY_SOURCES.txt",
                                     "gfx/interface/aether/menu_earth_compat.dds",
                                     "interface/aether_menu.gfx", "interface/frontend.gui",
                                     "interface/assets/mapitems.gfx"}):
@@ -63,7 +66,15 @@ def check(game, balanced, mod):
             outer != desc + f'path="mod/{mod.name}"\n'):
         raise ValueError("Unexpected path replacement, dependency or mod location")
     print("Renderer files only. The outer descriptor loads this mod without dependencies.")
+    cover = mod/"thumbnail.png"
+    if desc.splitlines().count('picture="thumbnail.png"') != 1 or cover.stat().st_size >= 1_000_000:
+        raise ValueError("Check the cover reference and thumbnail file size")
+    with Image.open(cover) as preview:
+        if preview.format != "PNG" or preview.width != preview.height:
+            raise ValueError("Expected a square PNG thumbnail")
+        preview.verify()
     visual_bodies.check(mod)
+    visual_menu.check(mod)
     original = read_ids(game)
     reference = read_ids(balanced)
     terrain = np.array(Image.open(balanced/"map/terrain.bmp"))

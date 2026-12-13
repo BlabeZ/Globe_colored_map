@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import visual_blocks
 import visual_atlas
 import visual_bodies
+import visual_menu
 import visual_shaders
 from balance_rules import check_game
 from build import VISUAL_PARENTS, workshop_sources
@@ -20,6 +21,7 @@ tags={
     "Graphics"
 }
 name="Caesar Globe - Vanilla Mechanics | 凯撒地球仪·原版机制版"
+picture="thumbnail.png"
 supported_version="1.37.*"
 '''
 
@@ -71,6 +73,8 @@ def build(steamapps, balanced, output):
         visual_atlas.apply(game, caesar, globe, balanced, mod)
         visual_blocks.apply(game, balanced, mod)
         visual_bodies.apply(mod)
+        visual_menu.apply(mod)
+        copyfile(ROOT/"工坊素材/0.3.6/thumbnail.png", mod/"thumbnail.png")
         (mod/"descriptor.mod").write_text(DESC, encoding="utf-8")
         (bundle/f"{NAME}.mod").write_text(DESC + f'path="mod/{NAME}"\n', encoding="utf-8")
         verify_visual.check(game, balanced, mod)

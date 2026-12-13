@@ -45,6 +45,15 @@ VertexShader = {
             // Preserve the terminal frame of a non-looping sprite. Wrapping
             // Offset.x back to zero would restart the full-screen reveal.
             o.vPhase = saturate(Offset.x);
+            // CENTER_UP is near x=0 in clip space, UPPER_LEFT near x=-1.
+            if (o.vOwnerNdc.x > -0.5f)
+            {
+                // EU4 1.37.5 hands over at ~2.8 s. Match frame zero by
+                // 2.5 s and retire the entire quad at 3.2 s (30 fps).
+                if (o.vPhase >= 96.0f / 256.0f)
+                    o.vPosition = float4(2, 2, 0, 1);
+                o.vPhase = min(0.0f, o.vPhase * (256.0f / 75.0f) - 1.0f);
+            }
             return o;
         }
     ]]
@@ -153,7 +162,9 @@ PixelShader = {
 
         float4 main(VS_OUTPUT v) : PDX_COLOR
         {
-            float visible = AG_MenuVisibility(v);
+            // Stay opaque through the 300 ms logo entrance. After that
+            // follow the panel out so it never covers the country map.
+            float visible = v.vPhase < 9.0f / 256.0f ? 1.0f : AG_MenuVisibility(v);
             if (visible <= 0.0f) return float4(0, 0, 0, 0);
 
             float elapsedSeconds = saturate(v.vPhase) * (256.0f / 30.0f);
@@ -173,7 +184,8 @@ PixelShader = {
                 // Start slightly wider and off-axis, then settle into the
                 // exact composition used by the persistent menu globe.
                 float settle = smoothstep(0.0f, 5.25f, elapsedSeconds);
-                float cameraScale = lerp(0.70f, 1.0f, settle);
+                float approach = smoothstep(0.0f, 1.0f, -v.vPhase);
+                float cameraScale = lerp(0.70f, 1.0f, settle) - 0.07f * approach;
                 float2 pan = float2(-0.030f, 0.018f) * (1.0f - settle);
                 float roll = 0.025f * (1.0f - smoothstep(0.0f, 4.8f, elapsedSeconds));
                 float2 view = float2((uv.x - AG_MENU_CENTER.x) * aspect,

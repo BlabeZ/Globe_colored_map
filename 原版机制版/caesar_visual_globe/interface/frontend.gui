@@ -127,6 +127,15 @@ guiTypes = {
 			quadTextureSprite ="GFX_frontend_tile"
 		}
 
+        # Draw beneath all menu controls, before the upper-left panel appears.
+        iconType = {
+            name = "CMG_MenuEarthLeadIn"
+            spriteType = "GFX_AETHER_MENU_INTRO"
+            position = { x=0 y=0 }
+            Orientation = "CENTER_UP"
+            alwaystransparent = yes
+        }
+
 		windowType = {
 			name ="multiplayer_menu"
 			backGround=""
